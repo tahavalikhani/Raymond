@@ -12,12 +12,14 @@ To a Persian ear it also echoes رای (judgement) + مند (one who has it).
 
 ## Logo directions
 
-| | Direction | Idea |
-|---|---|---|
-| A | Signature (recommended) | A Roman R whose stem is drawn like the Persian letter ر, as if with a reed pen |
-| B | Seal | Persian eight-point star (khatam) around a classic R |
-| C | Road | Type only; the Persian kashida stretches like an open road |
-| D | Racing Line | The R drawn as one continuous road with lane markings and a start line |
+**Shortlist: A and D.** B and C are out. Files are in `logo/shortlist-red-black/`, and the side-by-side comparison is `palette-sheets/raymond-logo-A-vs-D.png`.
+
+| | Direction | Idea | Fonts |
+|---|---|---|---|
+| A | Signature | A Roman R whose stem is drawn like the Persian letter ر, as if with a reed pen | Bodoni Moda + Doran |
+| D | Racing Line | The R drawn as one continuous road with lane markings and a start line | Jost + Peyda |
+| ~~B~~ | ~~Seal~~ | Dropped | |
+| ~~C~~ | ~~Road~~ | Dropped | |
 
 ## Color palettes (not chosen yet)
 
@@ -25,7 +27,7 @@ One sheet per palette in `palette-sheets/`, and every logo file per palette in `
 
 1. Racing Green & Champagne: classic luxury
 2. Black & White: pure, timeless
-3. Red & Black: sport; red only as a small accent (current recommendation)
+3. Red & Black: sport (leading option). Updated to use more red: a red mark on black and on white, plus a full red version
 4. Red & White: sport; red carries the logo
 5. Yellow & Black: sport, bold
 
