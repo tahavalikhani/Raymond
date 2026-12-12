@@ -8,7 +8,7 @@ interface Props {
 const { onHome = true } = Astro.props;
 const home = onHome ? '' : '/';
 const links = [
-  { href: `${home}#cars`, label: 'خودروها' },
+  { href: '/cars/', label: 'خودروها' },
   { href: `${home}#about`, label: 'درباره ما' },
   { href: `${home}#process`, label: 'روند کار' },
   { href: `${home}#contact`, label: 'تماس' },

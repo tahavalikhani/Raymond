@@ -8,7 +8,7 @@ const fa = (n: number) => n.toLocaleString('fa-IR');
 <section id="cars" class="cars" aria-labelledby="cars-title">
   <div class="wrap head">
     <h2 id="cars-title">خودروهایی که آورده‌ایم</h2>
-    <p>نمونه‌ای از خودروهایی که وارد و تحویل داده‌ایم.</p>
+    <a class="all" href="/cars/">همه‌ی خودروها <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></a>
   </div>
 
   <div class="reel" tabindex="0" aria-label="خودروها؛ برای دیدن بقیه ورق بزنید" data-reel>
@@ -20,10 +20,9 @@ const fa = (n: number) => n.toLocaleString('fa-IR');
             <span class="floor" aria-hidden="true"></span>
           </div>
           <div class="info">
-            <span class:list={['chip', { live: c.status === 'موجود' }]}>{c.status}</span>
             <p class="en" lang="en" dir="ltr">{c.nameEn}</p>
             <h3>{c.nameFa}</h3>
-            <p class="meta">مدل {c.year}، تحویل در {c.zone}</p>
+            <p class="meta">مدل {c.year} <span aria-hidden="true">·</span> {c.mileage}</p>
             <a class="more" href={carUrl(c.slug)}>مشاهده‌ی جزئیات</a>
           </div>
         </div>
@@ -89,8 +88,15 @@ const fa = (n: number) => n.toLocaleString('fa-IR');
     padding-block: clamp(4rem, 11vw, 8rem) clamp(3rem, 7vw, 5rem);
     border-top: 1px solid rgb(255 255 255 / 0.06);
   }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
   .head h2 { font-weight: 300; font-size: clamp(1.9rem, 4vw, 3.4rem); line-height: 1.3; }
-  .head p { margin-top: 0.5rem; color: var(--color-mist); font-size: clamp(0.95rem, 1.2vw, 1.1rem); }
+  .all {
+    flex: none; display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem;
+    color: var(--color-mist); font-size: 0.95rem; transition: color 0.3s;
+  }
+  .all svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: var(--color-race); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s var(--ease-out-quart); }
+  .all:hover { color: #fff; }
+  .all:hover svg { transform: translateX(-4px); }
 
   /* ---------- The reel: one car per screen width, native swipe ---------- */
   .reel {
@@ -122,13 +128,7 @@ const fa = (n: number) => n.toLocaleString('fa-IR');
   .floor { position: absolute; bottom: 8%; inset-inline: 2%; height: 1px; background: linear-gradient(90deg, transparent, #3a3c42, transparent); }
 
   .info { display: flex; flex-direction: column; align-items: center; margin-top: 0.5rem; }
-  .chip {
-    display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: var(--color-mist);
-    padding: 0.25rem 0.75rem; border: 1px solid rgb(255 255 255 / 0.14); border-radius: 999px;
-  }
-  .chip.live { color: #fff; }
-  .chip.live::before { content: ''; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--color-race); }
-  .en { margin-top: 0.9rem; font-family: var(--font-en); font-weight: 300; font-size: clamp(1.6rem, 7vw, 3.1rem); line-height: 1.1; }
+  .en { margin-top: 0.5rem; font-family: var(--font-en); font-weight: 300; font-size: clamp(1.6rem, 7vw, 3.1rem); line-height: 1.1; }
   h3 { margin-top: 0.4rem; font-weight: 600; font-size: clamp(1rem, 3.8vw, 1.25rem); }
   .meta { margin-top: 0.35rem; color: var(--color-mist); font-size: 0.95rem; }
   .more {

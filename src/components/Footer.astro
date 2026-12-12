@@ -1,0 +1,62 @@
+---
+import Logo from './Logo.astro';
+
+interface Props { onHome?: boolean }
+const { onHome = true } = Astro.props;
+const home = onHome ? '' : '/';
+const links = [
+  { href: '/cars/', label: 'خودروها' },
+  { href: `${home}#about`, label: 'درباره ما' },
+  { href: `${home}#process`, label: 'روند کار' },
+  { href: `${home}#contact`, label: 'تماس' },
+];
+---
+<footer class="site-footer">
+  <div class="wrap top">
+    <a class="brand" href={onHome ? '#top' : '/'} aria-label="رایموند، صفحه‌ی اصلی">
+      <Logo class="mark" />
+      <span>رایموند</span>
+    </a>
+    <nav aria-label="پیوندهای پایین صفحه">
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
+  </div>
+
+  <p class="giant" aria-hidden="true">رایمــــــوند</p>
+
+  <div class="wrap bottom">
+    <p>© ۱۴۰۵ رایموند. همه‌ی حقوق محفوظ است.</p>
+    <p lang="en" dir="ltr">RAYMOND</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--color-ink); border-top: 1px solid #1d1f22; overflow: hidden; }
+  .top { display: flex; flex-direction: column; gap: 1.5rem; padding-block: 2.5rem 0; }
+  .brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 1.15rem; }
+  .brand :global(.mark) { width: 2rem; height: 2rem; }
+  nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; }
+  nav a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--color-mist); transition: color 0.3s; }
+  nav a:hover { color: #fff; }
+
+  .giant {
+    margin-top: 1.5rem;
+    font-weight: 300;
+    font-size: clamp(4.5rem, 23vw, 21rem);
+    line-height: 1.1;
+    text-align: center;
+    white-space: nowrap;
+    color: var(--color-race);
+    user-select: none;
+  }
+  .bottom {
+    display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding-block: 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+    border-top: 1px solid #1d1f22; font-size: 0.85rem; color: var(--color-steel);
+  }
+  .bottom [lang='en'] { letter-spacing: 0.35em; }
+
+  @media (min-width: 48rem) {
+    .top { flex-direction: row; align-items: center; justify-content: space-between; }
+  }
+</style>

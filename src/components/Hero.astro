@@ -1,17 +1,19 @@
 ---
-import HeroRoad from './HeroRoad.astro';
+import HeroCar from './HeroCar.astro';
+import { DELIVERY } from '../data/cars';
 ---
 <section id="top" class="hero" data-hero>
-  <div class="glow" aria-hidden="true"></div>
+  <div class="light" aria-hidden="true"></div>
 
   <div class="hero-inner wrap">
     <div class="copy">
+      <p class="eyebrow"><i></i><span lang="en" dir="ltr">RAYMOND</span><i></i></p>
       <h1>
         <span class="l1">واردات و فروش</span>
         <span class="l2">خودروهای منطقه&nbsp;آزاد</span>
       </h1>
       <p class="sub">
-        خودروهای خارجی را از بازارهای معتبر جهان وارد می‌کنیم و با مدارک کامل در کیش، قشم و دیگر مناطق&nbsp;آزاد به شما تحویل می‌دهیم.
+        خودروهای خارجی را از بازارهای معتبر جهان وارد می‌کنیم و با مدارک کامل در {DELIVERY} به شما تحویل می‌دهیم.
       </p>
       <div class="ctas">
         <a class="btn btn-red" href="#cars">دیدن خودروها</a>
@@ -20,7 +22,7 @@ import HeroRoad from './HeroRoad.astro';
     </div>
 
     <div class="visual">
-      <HeroRoad />
+      <HeroCar />
     </div>
   </div>
 
@@ -28,32 +30,26 @@ import HeroRoad from './HeroRoad.astro';
 </section>
 
 <script>
-  // Desktop only: the road leans a little toward the pointer.
+  // Desktop only: the overhead light follows the pointer a little.
   const hero = document.querySelector<HTMLElement>('[data-hero]');
-  const tilt = hero?.querySelector<HTMLElement>('[data-tilt]');
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (hero && tilt && fine && !calm) {
+  if (hero && fine && !calm) {
     let raf = 0;
     hero.addEventListener('pointermove', (e) => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const r = hero.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - 0.5;
-        const y = (e.clientY - r.top) / r.height - 0.5;
-        tilt.style.setProperty('--ry', `${(x * 10).toFixed(2)}deg`);
-        tilt.style.setProperty('--rx', `${(-y * 8).toFixed(2)}deg`);
+        hero.style.setProperty('--lx', `${(((e.clientX - r.left) / r.width) * 30 + 35).toFixed(1)}%`);
       });
     });
-    hero.addEventListener('pointerleave', () => {
-      tilt.style.setProperty('--ry', '0deg');
-      tilt.style.setProperty('--rx', '0deg');
-    });
+    hero.addEventListener('pointerleave', () => hero.style.removeProperty('--lx'));
   }
 </script>
 
 <style>
   .hero {
+    --lx: 50%;
     position: relative;
     min-height: 100svh;
     display: flex;
@@ -61,41 +57,52 @@ import HeroRoad from './HeroRoad.astro';
     overflow: hidden;
     background: var(--color-ink);
   }
-  .glow {
+  /* one soft light from above, like a showroom at night */
+  .light {
     position: absolute;
     inset: 0;
     z-index: -1;
     background:
-      radial-gradient(55% 60% at 26% 55%, #1d1e22 0%, transparent 70%),
-      radial-gradient(40% 35% at 24% 70%, rgb(215 25 43 / 0.08) 0%, transparent 70%);
-    animation: glow-in 2.4s ease 0.2s both;
+      radial-gradient(70% 55% at var(--lx) 64%, rgb(36 37 42 / 0.9) 0%, rgb(30 31 35 / 0.55) 30%, rgb(24 25 28 / 0.22) 55%, rgb(20 21 24 / 0.06) 75%, transparent 92%);
+    animation: appear 2.4s ease both;
   }
-  @keyframes glow-in { from { opacity: 0; } }
 
-  /* ---------- Phone and tablet: road on top, then centred text and buttons, as one group ---------- */
   .hero-inner {
+    width: 100%;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    padding-top: calc(4.5rem + env(safe-area-inset-top));
-    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    justify-content: space-between;
+    gap: clamp(1.5rem, 5svh, 3rem);
+    padding-top: calc(clamp(5.5rem, 15svh, 8.5rem) + env(safe-area-inset-top));
+    padding-bottom: calc(clamp(1.5rem, 6svh, 3.5rem) + env(safe-area-inset-bottom));
   }
-  .visual { order: -1; height: clamp(9rem, 27svh, 15rem); display: grid; place-items: center; }
-  .visual :global(.road-scroll), .visual :global(.road-tilt) { height: 100%; }
-  .copy { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: clamp(1rem, 3svh, 1.75rem); }
+  .copy { display: flex; flex-direction: column; align-items: center; text-align: center; }
 
-  h1 { font-weight: 300; font-size: clamp(1.95rem, 9vw, 3.4rem); line-height: 1.35; }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-family: var(--font-en);
+    font-size: 0.75rem;
+    letter-spacing: 0.42em;
+    color: var(--color-mist);
+    margin-bottom: 1.1rem;
+  }
+  .eyebrow span { margin-inline-end: -0.42em; }
+  .eyebrow i { width: 1.75rem; height: 1px; background: var(--color-race); }
+
+  h1 { font-weight: 300; font-size: clamp(2rem, 10vw, 4.75rem); line-height: 1.3; }
   h1 span { display: block; }
   .l2 { font-weight: 700; }
   .sub {
-    margin-top: 0.9rem;
+    margin-top: 1rem;
     max-width: 30em;
     color: var(--color-mist);
     font-size: clamp(0.95rem, 3.9vw, 1.15rem);
     line-height: 1.9;
     text-wrap: balance;
   }
-  .ctas { display: flex; gap: 0.75rem; width: 100%; max-width: 28rem; margin-top: clamp(1.5rem, 4svh, 2.25rem); }
+  .ctas { display: flex; gap: 0.75rem; width: 100%; max-width: 26rem; margin-top: clamp(1.5rem, 4svh, 2.25rem); }
   .btn {
     position: relative;
     overflow: hidden;
@@ -113,74 +120,72 @@ import HeroRoad from './HeroRoad.astro';
   .btn:active { transform: scale(0.97); }
   .btn-red { background: var(--color-race); color: #fff; font-weight: 600; }
   .btn-red:hover { background: #e8243a; }
-  /* a single sheen passes over the main button once the road is drawn, and on hover */
   .btn-red::after {
     content: '';
     position: absolute;
     inset: 0;
     background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%);
     transform: translateX(-120%);
-    animation: sheen 1.1s var(--ease-in-out-quart) 2.6s;
+    animation: sheen 1.1s var(--ease-in-out-quart) 2.8s;
   }
   .btn-red:hover::after { animation: sheen 0.9s var(--ease-in-out-quart); }
   @keyframes sheen { from { transform: translateX(120%); } to { transform: translateX(-120%); } }
-  .btn-ghost { border: 1px solid rgb(255 255 255 / 0.55); color: #fff; }
+  .btn-ghost { border: 1px solid rgb(255 255 255 / 0.4); color: #fff; }
   .btn-ghost:hover { background: #fff; color: var(--color-ink); border-color: #fff; }
 
-  /* ---------- Entrance: text arrives line by line ---------- */
-  .l1, .l2, .sub, .ctas {
-    animation: rise 1s var(--ease-out-quart) both;
-  }
-  .l1 { animation-delay: 0.45s; }
-  .l2 { animation-delay: 0.6s; }
-  .sub { animation-delay: 0.8s; }
-  .ctas { animation-delay: 1s; }
+  /* on phones the car runs edge to edge */
+  .visual { margin-inline: calc(-1 * clamp(1.25rem, 4.5vw, 3rem)); }
+
+  /* ---------- Entrance ---------- */
+  .eyebrow, .l1, .l2, .sub, .ctas { animation: rise 1.1s var(--ease-out-quart) both; }
+  .eyebrow { animation-delay: 0.2s; }
+  .l1 { animation-delay: 0.35s; }
+  .l2 { animation-delay: 0.5s; }
+  .sub { animation-delay: 0.7s; }
+  .ctas { animation-delay: 0.9s; }
   @keyframes rise { from { opacity: 0; transform: translateY(0.6em); filter: blur(6px); } }
+  @keyframes appear { from { opacity: 0; } }
 
   .scroll-cue { display: none; }
 
-  /* ---------- Desktop: text on the right, road on the left ---------- */
+  @media (min-width: 48rem) {
+    .visual { margin-inline: 0; }
+  }
+
+  /* ---------- Desktop ---------- */
   @media (min-width: 64rem) {
-    .hero-inner {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-      align-items: center;
-      gap: 2rem;
-      padding-top: 5rem;
-      padding-bottom: 3rem;
-    }
-    .visual { order: 0; height: min(60svh, 33rem); margin-top: 0; }
-    .copy { align-items: flex-start; text-align: start; flex: none; padding-top: 0; }
-    h1 { font-size: clamp(2.75rem, 4.4vw, 4.4rem); line-height: 1.3; }
-    .sub { margin-top: 1.25rem; font-size: clamp(1rem, 1.25vw, 1.2rem); max-width: 28em; }
-    .ctas { width: auto; max-width: none; margin-top: 2.25rem; }
-    .btn { flex: none; }
+    .hero-inner { justify-content: center; gap: clamp(1rem, 3svh, 2.5rem); padding-top: 6rem; padding-bottom: 3.5rem; }
+    h1 { font-size: clamp(3rem, 4.6vw, 4.9rem); line-height: 1.25; }
+    .sub { font-size: clamp(1rem, 1.2vw, 1.2rem); }
+    .ctas { width: auto; max-width: none; margin-top: 2rem; }
+    .btn { flex: none; min-width: 11rem; }
+    .visual { width: min(100%, 64rem, 118svh); margin-inline: auto; }
 
     .scroll-cue {
       display: block;
       position: absolute;
-      bottom: 1.75rem;
+      bottom: 1.5rem;
       left: 50%;
       width: 1px;
-      height: 3.5rem;
-      background: rgb(255 255 255 / 0.18);
-      animation: rise 1s ease 2.4s both;
+      height: 3rem;
+      background: rgb(255 255 255 / 0.15);
+      animation: appear 1s ease 3s both;
     }
     .scroll-cue span {
       position: absolute;
       left: -1.5px;
       top: 0;
       width: 4px;
-      height: 0.9rem;
+      height: 0.8rem;
       border-radius: 4px;
       background: var(--color-race);
-      animation: cue 2.2s var(--ease-in-out-quart) 2.6s infinite;
+      animation: cue 2.2s var(--ease-in-out-quart) 3.2s infinite;
     }
-    @keyframes cue { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(2.6rem); opacity: 0; } }
+    @keyframes cue { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(2.2rem); opacity: 0; } }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .l1, .l2, .sub, .ctas, .glow, .scroll-cue { animation: none; }
+    .eyebrow, .l1, .l2, .sub, .ctas, .light, .scroll-cue, .scroll-cue span { animation: none; }
     .btn-red::after { display: none; }
   }
 </style>

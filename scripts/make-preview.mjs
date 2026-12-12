@@ -28,7 +28,7 @@ for (const file of walk(out)) {
   });
   if (ext === '.html' && !s.includes('claude:search')) {
     // Description for the claude.ai artifact gallery (preview only, not the live site).
-    s = s.replace('</title>', '</title><meta name="claude:search" content="Website preview for Raymond, a dealer of imported cars in free trade zones. A dark, Persian right-to-left landing page whose hero shows the brand letter R drawn as a night road with a small car driving to the finish line, a showroom of cars, and a page of specifications for each car. Car dealership website.">');
+    s = s.replace('</title>', '</title><meta name="claude:search" content="Website preview for Raymond, a dealer of imported free-zone cars. A dark, Persian right-to-left site: a hero with a sports car lit only along its roofline in a dark showroom, a car showroom, about, process steps, contact, an all-cars page and a specifications page for each car. Car dealership website.">');
   }
   writeFileSync(file, s);
 }

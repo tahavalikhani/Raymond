@@ -1,0 +1,94 @@
+---
+// All cars on one page.
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import CarArt from '../../components/CarArt.astro';
+import { cars, carUrl } from '../../data/cars';
+
+const fa = (n: number) => n.toLocaleString('fa-IR');
+---
+<Base title="خودروها | رایموند" description="خودروهای خارجی‌ای که رایموند وارد و تحویل داده است؛ با مشخصات کامل هر خودرو.">
+  <Header onHome={false} />
+  <main>
+    <section class="intro">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="مسیر صفحه">
+          <a href="/">صفحه‌ی اصلی</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">خودروها</span>
+        </nav>
+        <h1>خودروهایی که آورده‌ایم</h1>
+        <p class="count">{fa(cars.length)} خودرو</p>
+      </div>
+    </section>
+
+    <section class="list on-paper" aria-label="فهرست خودروها">
+      <ul class="wrap grid">
+        {cars.map((c) => (
+          <li>
+            <a class="card" href={carUrl(c.slug)}>
+              <span class="stage">
+                <CarArt shape={c.shape} class="art" shadow={0.7} />
+              </span>
+              <span class="body">
+                <span class="en" lang="en" dir="ltr">{c.nameEn}</span>
+                <span class="fa-name">{c.nameFa}</span>
+                <span class="meta">مدل {c.year} <span aria-hidden="true">·</span> {c.mileage}</span>
+                <span class="go">
+                  مشاهده‌ی جزئیات
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+                </span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="wrap sample-note">خودروها و اطلاعات نمونه هستند.</p>
+    </section>
+  </main>
+  <Footer onHome={false} />
+</Base>
+
+<style>
+  .intro { padding-block: calc(6.5rem + env(safe-area-inset-top)) clamp(2rem, 5vw, 3.5rem); }
+  .crumbs { display: flex; gap: 0.5rem; font-size: 0.85rem; color: var(--color-mist); }
+  .crumbs a { text-decoration: underline; text-underline-offset: 0.25em; text-decoration-color: rgb(255 255 255 / 0.25); }
+  h1 { margin-top: 1.25rem; font-weight: 300; font-size: clamp(2rem, 5vw, 3.8rem); line-height: 1.3; }
+  .count { margin-top: 0.5rem; color: var(--color-mist); }
+
+  .list { background: var(--color-paper); color: var(--color-ink); padding-block: clamp(2rem, 5vw, 4rem) clamp(4rem, 9vw, 7rem); }
+  .grid { display: grid; gap: 1.25rem; }
+  .card {
+    display: flex; flex-direction: column; height: 100%;
+    background: #fff; border-radius: 1.25rem; overflow: hidden;
+    border: 1px solid #e4e2dc;
+    transition: transform 0.5s var(--ease-out-quart), box-shadow 0.5s var(--ease-out-quart);
+  }
+  .stage {
+    display: grid; place-items: end center; aspect-ratio: 16 / 10; color: #f1f1f2;
+    background:
+      radial-gradient(50% 60% at 50% 0%, rgb(255 255 255 / 0.1), transparent 70%),
+      radial-gradient(55% 16% at 50% 88%, rgb(215 25 43 / 0.16), transparent 70%),
+      var(--color-ink);
+  }
+  .stage :global(.art) { width: 86%; margin-bottom: 9%; transition: transform 0.6s var(--ease-out-quart); }
+  .body { display: flex; flex-direction: column; padding: 1.25rem 1.25rem 1.4rem; flex: 1; }
+  .en { font-family: var(--font-en); font-weight: 400; font-size: 1.35rem; line-height: 1.2; text-align: end; }
+  .fa-name { margin-top: 0.35rem; font-weight: 600; font-size: 1.05rem; }
+  .meta { margin-top: 0.25rem; color: var(--color-steel); font-size: 0.92rem; }
+  .go {
+    margin-top: auto; padding-top: 1.25rem; display: inline-flex; align-items: center; gap: 0.35rem;
+    font-size: 0.92rem; font-weight: 500;
+  }
+  .go svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: var(--color-race); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s var(--ease-out-quart); }
+  .sample-note { margin-top: 2rem; }
+
+  @media (hover: hover) {
+    .card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -20px rgb(0 0 0 / 0.35); }
+    .card:hover .stage :global(.art) { transform: translateX(-3%); }
+    .card:hover .go svg { transform: translateX(-4px); }
+  }
+  @media (min-width: 40rem) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; } }
+</style>

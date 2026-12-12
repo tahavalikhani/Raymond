@@ -1,0 +1,91 @@
+---
+// About Raymond. Light "paper" section. Sample text until the owner sends the real story.
+import { DELIVERY } from '../data/cars';
+
+const values = [
+  { title: 'شفافیت', text: 'قیمت، هزینه‌ها و مدارک هر خودرو را پیش از خرید، کامل و روشن می‌بینید.' },
+  { title: 'اصالت', text: 'هر خودرو پیش از خرید بررسی فنی می‌شود و سوابقش استعلام می‌شود.' },
+  { title: 'همراهی', text: 'از اولین تماس تا تحویل کلید، یک کارشناس همراه شماست.' },
+];
+---
+<section id="about" class="about on-paper" aria-labelledby="about-title">
+  <div class="wrap">
+    <p class="kicker reveal">درباره رایموند</p>
+
+    <div class="intro">
+      <h2 id="about-title" class="reveal">
+        خودروی خارجی را <b>ساده، شفاف و&nbsp;مطمئن</b> به دست شما می‌رسانیم.
+      </h2>
+      <p class="lead reveal">
+        رایموند خودروهای خارجی را از بازارهای معتبر جهان انتخاب، بررسی و وارد می‌کند. از انتخاب خودرو تا ترخیص،
+        پلاک و تحویل در {DELIVERY}، کارها را خودمان انجام می‌دهیم و در هر مرحله شما را در جریان می‌گذاریم.
+      </p>
+    </div>
+
+    <ol class="values">
+      {values.map((v, i) => (
+        <li class="reveal" style={`--d:${i * 0.12}s`}>
+          <span class="num" lang="en">{String(i + 1).padStart(2, '0')}</span>
+          <h3>{v.title}</h3>
+          <p>{v.text}</p>
+        </li>
+      ))}
+    </ol>
+
+    <p class="sample-note">متن این بخش نمونه است.</p>
+  </div>
+
+  <p class="wordmark" aria-hidden="true">رایمــــــوند</p>
+</section>
+
+<style>
+  .about {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    padding-block: clamp(4.5rem, 12vw, 9rem) 0;
+  }
+
+  .intro { margin-top: 1.5rem; display: grid; gap: 1.5rem; }
+  h2 { font-weight: 300; font-size: clamp(1.75rem, 4.6vw, 3.6rem); line-height: 1.45; max-width: 16em; text-wrap: balance; }
+  h2 b { font-weight: 700; }
+  .lead { color: #3c3e44; font-size: clamp(1rem, 1.3vw, 1.15rem); line-height: 2.05; max-width: 36em; }
+
+  .values { margin-top: clamp(3rem, 7vw, 5.5rem); display: grid; border-top: 1px solid #d9d7d0; }
+  .values li { padding-block: 1.6rem; border-bottom: 1px solid #d9d7d0; display: grid; grid-template-columns: 3rem 1fr; column-gap: 1rem; row-gap: 0.4rem; }
+  .num { grid-row: span 2; font-family: var(--font-en); font-weight: 300; font-size: 1.05rem; color: var(--color-race); padding-top: 0.2rem; text-align: start; }
+  h3 { font-weight: 600; font-size: 1.25rem; }
+  .values p { color: #4a4d54; line-height: 1.9; font-size: 0.98rem; }
+  .sample-note { margin-top: 1.5rem; }
+
+  /* the brand name, huge and faint, sitting on the section's bottom edge */
+  .wordmark {
+    margin-top: clamp(2rem, 6vw, 4rem);
+    font-weight: 300;
+    font-size: clamp(5rem, 24vw, 22rem);
+    line-height: 0.8;
+    text-align: center;
+    color: rgb(10 10 11 / 0.06);
+    white-space: nowrap;
+    margin-bottom: -0.08em;
+    user-select: none;
+  }
+
+  @media (min-width: 48rem) {
+    .values { grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid #d9d7d0; }
+    .values li { border-bottom: 0; grid-template-columns: 1fr; padding: 2rem 0 2.25rem; padding-inline-end: 2rem; }
+    .values li + li { border-inline-start: 1px solid #d9d7d0; padding-inline-start: 2rem; }
+    .num { grid-row: auto; margin-bottom: 1.5rem; }
+  }
+  @media (min-width: 64rem) {
+    .intro { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: end; gap: 4rem; }
+  }
+
+  /* fade in as it scrolls into view (only where the browser supports it) */
+  @supports (animation-timeline: view()) {
+    .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; animation-delay: 0s; }
+    @keyframes reveal { from { opacity: 0; transform: translateY(1.5rem); } }
+  }
+  @media (prefers-reduced-motion: reduce) { .reveal { animation: none; } }
+</style>

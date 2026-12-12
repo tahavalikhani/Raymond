@@ -1,0 +1,116 @@
+---
+// Hero visual: a generic grand-tourer standing in the dark, lit only along its roofline,
+// like a car-launch teaser. Not any real model. Facing left, so "forward" is to the left.
+const ROOF =
+  'M 36 214 C 40 196 70 188 120 183 C 200 175 290 168 340 156 C 380 142 440 96 545 86 C 640 82 735 100 830 142 C 870 160 905 170 948 176';
+const BODY = `${ROOF} C 962 178 966 192 962 214 L 956 236 L 860 238 A 70 70 0 0 0 720 238 L 285 238 A 70 70 0 0 0 145 238 L 62 236 C 44 234 34 226 36 214 Z`;
+const GLASS_TOP = 'M 372 150 C 418 118 470 102 545 100 C 625 99 700 114 770 146';
+const WHEELS = [215, 790];
+const HEAD = 'M 58 198 L 112 191';
+const TAIL = 'M 922 177 L 958 183';
+---
+<div class="car-move">
+  <svg class="car" viewBox="20 60 960 290" role="img" aria-label="سیلوئت یک خودروی اسپرت در تاریکی">
+    <defs>
+      <linearGradient id="hc-body" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#2b2c32" /><stop offset=".45" stop-color="#15161a" /><stop offset="1" stop-color="#0b0b0d" />
+      </linearGradient>
+      <linearGradient id="hc-glass" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#2e3036" /><stop offset="1" stop-color="#060607" />
+      </linearGradient>
+      <radialGradient id="hc-wheel"><stop offset=".55" stop-color="#17181b" /><stop offset="1" stop-color="#070708" /></radialGradient>
+      <linearGradient id="hc-rim" x1="36" y1="0" x2="966" y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#fff" stop-opacity=".3" /><stop offset=".35" stop-color="#fff" stop-opacity=".9" />
+        <stop offset=".55" stop-color="#fff" /><stop offset=".85" stop-color="#fff" stop-opacity=".45" />
+        <stop offset="1" stop-color="#fff" stop-opacity=".2" />
+      </linearGradient>
+      <radialGradient id="hc-floor"><stop offset="0" stop-color="#fff" stop-opacity=".1" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></radialGradient>
+      <radialGradient id="hc-red"><stop offset="0" stop-color="#d7192b" stop-opacity=".6" /><stop offset="1" stop-color="#d7192b" stop-opacity="0" /></radialGradient>
+      <linearGradient id="hc-fade" x1="0" y1="290" x2="0" y2="350" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#fff" stop-opacity=".22" /><stop offset="1" stop-color="#fff" stop-opacity="0" />
+      </linearGradient>
+      <mask id="hc-refl"><rect x="0" y="290" width="1000" height="70" fill="url(#hc-fade)" /></mask>
+      <filter id="hc-blur" x="-50%" y="-300%" width="200%" height="700%"><feGaussianBlur stdDeviation="4" /></filter>
+      <g id="hc-car">
+        <path d={BODY} fill="url(#hc-body)" />
+        <path d={`${GLASS_TOP} C 640 142 480 143 372 150 Z`} fill="url(#hc-glass)" />
+        {WHEELS.map((x) => <circle cx={x} cy="234" r="56" fill="url(#hc-wheel)" />)}
+        {WHEELS.map((x) => <circle cx={x} cy="234" r="38" fill="none" stroke="#fff" stroke-opacity=".1" />)}
+      </g>
+    </defs>
+
+    <g class="floor">
+      <ellipse cx="500" cy="292" rx="560" ry="30" fill="url(#hc-floor)" />
+      <use href="#hc-car" transform="matrix(1 0 0 -1 0 580)" mask="url(#hc-refl)" opacity=".5" />
+      <ellipse cx="500" cy="291" rx="440" ry="7" fill="#000" opacity=".8" filter="url(#hc-blur)" />
+    </g>
+    <ellipse class="tail-floor" cx="905" cy="292" rx="85" ry="10" fill="url(#hc-red)" filter="url(#hc-blur)" />
+
+    <use class="body" href="#hc-car" />
+    <g class="details" fill="none" stroke="#fff" stroke-linecap="round">
+      <path d="M 120 198 C 350 190 600 188 905 194" stroke-opacity=".08" />
+      <path d={GLASS_TOP} stroke-opacity=".18" />
+      {WHEELS.map((x) => <path d={`M ${x - 22} 186 A 52 52 0 0 1 ${x + 37} 197`} stroke-opacity=".35" />)}
+    </g>
+
+    <path class="rim" d={ROOF} pathLength="1000" fill="none" stroke="url(#hc-rim)" stroke-width="2" stroke-linecap="round" />
+    <path class="glint" d={ROOF} pathLength="1000" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" filter="url(#hc-blur)" />
+
+    <g class="head" stroke-linecap="round">
+      <path d={HEAD} stroke="#fff" stroke-width="8" opacity=".7" filter="url(#hc-blur)" />
+      <path d={HEAD} stroke="#fff" stroke-width="2.5" />
+    </g>
+    <g class="tail" stroke-linecap="round">
+      <path d={TAIL} stroke="#ff3347" stroke-width="10" opacity=".85" filter="url(#hc-blur)" />
+      <path d={TAIL} stroke="#ff4a5c" stroke-width="3" />
+    </g>
+  </svg>
+</div>
+
+<style>
+  .car-move { width: 100%; }
+  .car { display: block; width: 100%; height: auto; overflow: visible; }
+
+  /* ---------- Reveal: the car comes out of the dark, light runs along the roof, then the lamps come on ---------- */
+  .body, .details, .floor { animation: appear 2.2s ease 0.2s both; }
+  .details { animation-delay: 0.9s; }
+  .rim { stroke-dasharray: 1000; animation: draw 2s var(--ease-in-out-quart) 0.5s both; }
+  .head { animation: lamp-on 0.9s linear 2.1s both; }
+  .tail { animation: lamp-on 0.9s linear 2.4s both; }
+  .tail-floor { animation: appear 1.6s ease 2.5s both; }
+  /* now and then a soft light passes along the roofline */
+  .glint {
+    stroke-dasharray: 70 1100;
+    stroke-dashoffset: 70;
+    opacity: 0;
+    animation: glint 7s var(--ease-in-out-quart) 3.4s infinite;
+  }
+
+  @keyframes appear { from { opacity: 0; } }
+  @keyframes draw { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+  @keyframes lamp-on {
+    0% { opacity: 0; } 20% { opacity: 1; } 30% { opacity: 0.2; } 45% { opacity: 1; } 100% { opacity: 1; }
+  }
+  @keyframes glint {
+    0% { stroke-dashoffset: 70; opacity: 0; }
+    5% { opacity: 0.9; }
+    32% { opacity: 0.9; }
+    38% { stroke-dashoffset: -1000; opacity: 0; }
+    100% { stroke-dashoffset: -1000; opacity: 0; }
+  }
+
+  /* ---------- Scrolling away: the car drives off to the left ---------- */
+  @supports (animation-timeline: view()) {
+    .car-move {
+      animation: drive-off linear both;
+      animation-timeline: view();
+      animation-range: exit -10% exit 90%;
+    }
+    @keyframes drive-off { to { transform: translateX(-45%); opacity: 0; } }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .body, .details, .floor, .rim, .head, .tail, .tail-floor, .car-move { animation: none; }
+    .glint { display: none; }
+  }
+</style>
