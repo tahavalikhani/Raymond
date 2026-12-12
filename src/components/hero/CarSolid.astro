@@ -1,0 +1,38 @@
+---
+// A car from the sample profiles, drawn as a solid shape lit from above (not line art).
+import { profiles, type CarShape } from '../../lib/car-art';
+
+interface Props { shape: CarShape; id: string; class?: string }
+const { shape, id, class: cls } = Astro.props;
+const p = profiles[shape];
+// wheel centres and sizes, read from the line-art wheels
+const circles = [...p.wheels.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"\/>/g)].map((m) => ({ cx: +m[1], cy: +m[2], r: +m[3] }));
+const wheels = circles.filter((w) => w.r === Math.max(...circles.filter((o) => o.cx === w.cx).map((o) => o.r)));
+const glass = p.lines.split(' M')[0];
+---
+<svg class={cls} viewBox="30 30 600 200" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id={`${id}-body`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2c2d33" /><stop offset=".5" stop-color="#15161a" /><stop offset="1" stop-color="#0b0b0d" />
+    </linearGradient>
+    <linearGradient id={`${id}-rim`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".95" /><stop offset=".45" stop-color="#fff" stop-opacity=".12" /><stop offset="1" stop-color="#fff" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id={`${id}-wheel`}><stop offset=".55" stop-color="#17181b" /><stop offset="1" stop-color="#070708" /></radialGradient>
+    <filter id={`${id}-blur`} x="-50%" y="-300%" width="200%" height="700%"><feGaussianBlur stdDeviation="3" /></filter>
+  </defs>
+  <ellipse cx="330" cy="200" rx="290" ry="6" fill="#000" opacity=".85" filter={`url(#${id}-blur)`} />
+  <path d={p.body} fill={`url(#${id}-body)`} />
+  <path d={glass} fill="#08090a" stroke="#fff" stroke-opacity=".12" />
+  {wheels.map((w) => (
+    <g>
+      <circle cx={w.cx} cy={w.cy} r={w.r} fill={`url(#${id}-wheel)`} />
+      <circle cx={w.cx} cy={w.cy} r={w.r - 12} fill="none" stroke="#fff" stroke-opacity=".12" />
+    </g>
+  ))}
+  <path d={p.body} fill="none" stroke={`url(#${id}-rim)`} stroke-width="1.6" stroke-linejoin="round" />
+  <path d={p.head} stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".6" filter={`url(#${id}-blur)`} fill="none" />
+  <path d={p.head} stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none" />
+  <path d={p.tail} stroke="#ff3347" stroke-width="8" stroke-linecap="round" opacity=".8" filter={`url(#${id}-blur)`} fill="none" />
+  <path d={p.tail} stroke="#ff4a5c" stroke-width="3" stroke-linecap="round" fill="none" />
+</svg>

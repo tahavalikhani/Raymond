@@ -10,21 +10,21 @@ const values = [
 ---
 <section id="about" class="about on-paper" aria-labelledby="about-title">
   <div class="wrap">
-    <p class="kicker reveal">درباره رایموند</p>
+    <p class="kicker" data-reveal>درباره رایموند</p>
 
     <div class="intro">
-      <h2 id="about-title" class="reveal">
+      <h2 id="about-title" data-reveal="soft" style="--delay:80ms">
         خودروی خارجی را <b>ساده، شفاف و&nbsp;مطمئن</b> به دست شما می‌رسانیم.
       </h2>
-      <p class="lead reveal">
+      <p class="lead" data-reveal style="--delay:200ms">
         رایموند خودروهای خارجی را از بازارهای معتبر جهان انتخاب، بررسی و وارد می‌کند. از انتخاب خودرو تا ترخیص،
         پلاک و تحویل در {DELIVERY}، کارها را خودمان انجام می‌دهیم و در هر مرحله شما را در جریان می‌گذاریم.
       </p>
     </div>
 
-    <ol class="values">
+    <ol class="values" data-stagger>
       {values.map((v, i) => (
-        <li class="reveal" style={`--d:${i * 0.12}s`}>
+        <li>
           <span class="num" lang="en">{String(i + 1).padStart(2, '0')}</span>
           <h3>{v.title}</h3>
           <p>{v.text}</p>
@@ -35,7 +35,7 @@ const values = [
     <p class="sample-note">متن این بخش نمونه است.</p>
   </div>
 
-  <p class="wordmark" aria-hidden="true">رایمــــــوند</p>
+  <div data-reveal="wipe" aria-hidden="true"><p class="wordmark">رایمــــــوند</p></div>
 </section>
 
 <style>
@@ -82,10 +82,4 @@ const values = [
     .intro { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: end; gap: 4rem; }
   }
 
-  /* fade in as it scrolls into view (only where the browser supports it) */
-  @supports (animation-timeline: view()) {
-    .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; animation-delay: 0s; }
-    @keyframes reveal { from { opacity: 0; transform: translateY(1.5rem); } }
-  }
-  @media (prefers-reduced-motion: reduce) { .reveal { animation: none; } }
 </style>

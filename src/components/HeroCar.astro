@@ -1,13 +1,7 @@
 ---
 // Hero visual: a generic grand-tourer standing in the dark, lit only along its roofline,
 // like a car-launch teaser. Not any real model. Facing left, so "forward" is to the left.
-const ROOF =
-  'M 36 214 C 40 196 70 188 120 183 C 200 175 290 168 340 156 C 380 142 440 96 545 86 C 640 82 735 100 830 142 C 870 160 905 170 948 176';
-const BODY = `${ROOF} C 962 178 966 192 962 214 L 956 236 L 860 238 A 70 70 0 0 0 720 238 L 285 238 A 70 70 0 0 0 145 238 L 62 236 C 44 234 34 226 36 214 Z`;
-const GLASS_TOP = 'M 372 150 C 418 118 470 102 545 100 C 625 99 700 114 770 146';
-const WHEELS = [215, 790];
-const HEAD = 'M 58 198 L 112 191';
-const TAIL = 'M 922 177 L 958 183';
+import { ROOF, BODY, GLASS, GLASS_TOP, WHEELS, HEAD, TAIL } from '../lib/gt';
 ---
 <div class="car-move">
   <svg class="car" viewBox="20 60 960 290" role="img" aria-label="سیلوئت یک خودروی اسپرت در تاریکی">
@@ -33,7 +27,7 @@ const TAIL = 'M 922 177 L 958 183';
       <filter id="hc-blur" x="-50%" y="-300%" width="200%" height="700%"><feGaussianBlur stdDeviation="4" /></filter>
       <g id="hc-car">
         <path d={BODY} fill="url(#hc-body)" />
-        <path d={`${GLASS_TOP} C 640 142 480 143 372 150 Z`} fill="url(#hc-glass)" />
+        <path d={GLASS} fill="url(#hc-glass)" />
         {WHEELS.map((x) => <circle cx={x} cy="234" r="56" fill="url(#hc-wheel)" />)}
         {WHEELS.map((x) => <circle cx={x} cy="234" r="38" fill="none" stroke="#fff" stroke-opacity=".1" />)}
       </g>
@@ -99,18 +93,15 @@ const TAIL = 'M 922 177 L 958 183';
     100% { stroke-dashoffset: -1000; opacity: 0; }
   }
 
-  /* ---------- Scrolling away: the car drives off to the left ---------- */
-  @supports (animation-timeline: view()) {
-    .car-move {
-      animation: drive-off linear both;
-      animation-timeline: view();
-      animation-range: exit -10% exit 90%;
-    }
-    @keyframes drive-off { to { transform: translateX(-45%); opacity: 0; } }
+  /* ---------- Scrolling away: the car drives off to the left (--hero-p is set by motion.ts) ---------- */
+  .car-move {
+    transform: translateX(calc(var(--hero-p, 0) * -42%));
+    opacity: calc(1 - var(--hero-p, 0) * 1.15);
+    will-change: transform;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .body, .details, .floor, .rim, .head, .tail, .tail-floor, .car-move { animation: none; }
+    .body, .details, .floor, .rim, .head, .tail, .tail-floor { animation: none; }
     .glint { display: none; }
   }
 </style>

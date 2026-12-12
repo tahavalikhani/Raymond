@@ -14,6 +14,8 @@ Showcase site for Raymond, a business that imports and sells foreign cars throug
 - Node ≥ 22.12.
 - `npm run dev` → local dev server · `npm run build` → `dist/` · `npm run check` → type check
 - `npm run build:preview` → `preview/` with relative paths (used for the claude.ai artifact preview).
+  It sets `PUBLIC_PREVIEW=1`, which adds preview-only pages (`/hero/b|c|d/`, hero options) and the options switcher.
+  Built scripts go in `assets/` because the artifact host reserves names starting with `_`.
 
 ## Design rules
 - Persian first: `<html lang="fa" dir="rtl">`. Use logical CSS (`margin-inline-start`, `start/end`), not left/right,
@@ -25,6 +27,8 @@ Showcase site for Raymond, a business that imports and sells foreign cars throug
   race red `#D7192B`. Red is the one accent; no orange (a competitor's colour) and no blue.
 - Logo: the "Racing Line" R (`src/components/Logo.astro`, geometry in `src/lib/mark.ts`) and the kashida
   wordmark رایمــــوند. Don't redraw them; use the brand files.
+- Motion lives in `src/scripts/motion.ts`: Lenis smooth scrolling (desktop only), `data-reveal` / `data-stagger`
+  scroll reveals, `--hero-p` scroll progress on the hero, and cross-page view transitions (CSS in `global.css`).
 - Mobile first. Test at 360×640, 390×844, 768×1024, 1440×900. Tap targets ≥ 44px. Respect
   `prefers-reduced-motion` (every animation needs a static fallback).
 - Design guidance: `.claude/skills/frontend-design/SKILL.md` (Anthropic, Apache-2.0).

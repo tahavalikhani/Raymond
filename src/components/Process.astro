@@ -12,12 +12,12 @@ const steps = [
 ---
 <section id="process" class="process" aria-labelledby="process-title">
   <div class="wrap">
-    <p class="kicker">روند کار</p>
-    <h2 id="process-title">از انتخاب تا تحویل کلید، <b>در پنج قدم</b></h2>
+    <p class="kicker" data-reveal>روند کار</p>
+    <h2 id="process-title" data-reveal="soft" style="--delay:80ms">از انتخاب تا تحویل کلید، <b>در پنج قدم</b></h2>
 
-    <div class="track">
+    <div class="track" data-track>
     <span class="line" aria-hidden="true"><span class="fill"></span></span>
-    <ol class="steps">
+    <ol class="steps" data-stagger>
       {steps.map((s, i) => (
         <li>
           <span class="dot" aria-hidden="true"></span>
@@ -32,6 +32,34 @@ const steps = [
     <p class="sample-note">مراحل نمونه هستند؛ متن نهایی را شما می‌فرستید.</p>
   </div>
 </section>
+
+<script>
+  // progress of the steps through the screen → --p on the track, .is-lit on reached steps
+  const track = document.querySelector<HTMLElement>('[data-track]');
+  if (track && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const items = [...track.querySelectorAll<HTMLElement>('li')];
+    const wide = matchMedia('(min-width: 64rem)');
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const r = track.getBoundingClientRect();
+      const vh = innerHeight;
+      // phone: follows the reading line at 65% of the screen; desktop: fills while the row crosses the screen
+      const p = wide.matches
+        ? (vh * 0.85 - r.top) / (vh * 0.5)
+        : (vh * 0.65 - r.top) / r.height;
+      const k = Math.min(1, Math.max(0, p));
+      track.style.setProperty('--p', k.toFixed(4));
+      items.forEach((li, i) => {
+        const at = wide.matches ? i / (items.length - 1) : (li.offsetTop + 8) / r.height;
+        li.classList.toggle('is-lit', k >= at - 0.001);
+      });
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+</script>
 
 <style>
   .process {
@@ -66,16 +94,9 @@ const steps = [
     li p { font-size: 0.95rem; }
   }
 
-  /* the red line fills as the steps scroll by (static and full where unsupported) */
-  @supports (animation-timeline: view()) {
-    .fill { animation: fill-down linear both; animation-timeline: view(); animation-range: entry 30% cover 60%; }
-    @keyframes fill-down { from { transform: scaleY(0); } }
-    li { animation: step-in linear both; animation-timeline: view(); animation-range: entry 10% entry 80%; }
-    @keyframes step-in { from { opacity: 0; transform: translateY(1.25rem); } }
-    @media (min-width: 64rem) {
-      .fill { animation-name: fill-across; animation-range: entry 60% cover 55%; }
-      @keyframes fill-across { from { transform: scaleX(0); } }
-    }
-  }
-  @media (prefers-reduced-motion: reduce) { .fill, li { animation: none; } }
+  /* the red line fills with scrolling and each dot lights up as the line reaches it */
+  .fill { transform: scaleY(var(--p, 1)); transition: transform 0.15s linear; }
+  .dot { transition: background-color 0.5s, box-shadow 0.5s, transform 0.5s var(--ease-out-expo); }
+  li.is-lit .dot { background: var(--color-race); box-shadow: 0 0 0 0.35rem rgb(215 25 43 / 0.18); transform: scale(1.15); }
+  @media (min-width: 64rem) { .fill { transform: scaleX(var(--p, 1)); } }
 </style>

@@ -6,16 +6,16 @@ import { cars, carUrl } from '../data/cars';
 const fa = (n: number) => n.toLocaleString('fa-IR');
 ---
 <section id="cars" class="cars" aria-labelledby="cars-title">
-  <div class="wrap head">
+  <div class="wrap head" data-reveal>
     <h2 id="cars-title">خودروهایی که آورده‌ایم</h2>
     <a class="all" href="/cars/">همه‌ی خودروها <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></a>
   </div>
 
-  <div class="reel" tabindex="0" aria-label="خودروها؛ برای دیدن بقیه ورق بزنید" data-reel>
+  <div class="reel" data-reveal style="--delay:120ms" tabindex="0" aria-label="خودروها؛ برای دیدن بقیه ورق بزنید" data-reel>
     {cars.map((c, i) => (
-      <article class="slide" aria-label={`${fa(i + 1)} از ${fa(cars.length)}: ${c.nameFa}`}>
+      <article class:list={['slide', { 'is-current': i === 0 }]} aria-label={`${fa(i + 1)} از ${fa(cars.length)}: ${c.nameFa}`}>
         <div class="slide-inner wrap">
-          <div class="stage">
+          <div class="stage" style={`view-transition-name: car-${c.slug}`}>
             <CarArt shape={c.shape} class="art" shadow={0.7} />
             <span class="floor" aria-hidden="true"></span>
           </div>
@@ -68,6 +68,7 @@ const fa = (n: number) => n.toLocaleString('fa-IR');
       const i = Math.round(Math.abs(reel.scrollLeft) / reel.clientWidth);
       if (i === current) return;
       current = i;
+      slides.forEach((s, k) => s.classList.toggle('is-current', k === i));
       if (count) count.textContent = (i + 1).toLocaleString('fa-IR');
       tabs.forEach((t, k) => (k === i ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')));
       if (prev) prev.disabled = i === 0;
@@ -128,6 +129,17 @@ const fa = (n: number) => n.toLocaleString('fa-IR');
   .floor { position: absolute; bottom: 8%; inset-inline: 2%; height: 1px; background: linear-gradient(90deg, transparent, #3a3c42, transparent); }
 
   .info { display: flex; flex-direction: column; align-items: center; margin-top: 0.5rem; }
+
+  /* the car in view comes forward; its name and details arrive one after another */
+  .stage :global(.art), .info > * { transition: transform 1s var(--ease-out-expo), opacity 1s var(--ease-out-expo), filter 1s var(--ease-out-expo); }
+  .slide:not(.is-current) .stage :global(.art) { transform: scale(0.9) translateX(-6%); opacity: 0.25; filter: blur(3px); }
+  .slide:not(.is-current) .info > * { opacity: 0; transform: translateY(1rem); }
+  .slide.is-current .info > :nth-child(2) { transition-delay: 0.08s; }
+  .slide.is-current .info > :nth-child(3) { transition-delay: 0.16s; }
+  .slide.is-current .info > :nth-child(4) { transition-delay: 0.24s; }
+  .more { position: relative; overflow: hidden; isolation: isolate; }
+  .more::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #fff; transform: scaleX(0); transform-origin: left; transition: transform 0.6s var(--ease-out-expo); }
+  @media (hover: hover) { .more:hover::before { transform: scaleX(1); transform-origin: right; } }
   .en { margin-top: 0.5rem; font-family: var(--font-en); font-weight: 300; font-size: clamp(1.6rem, 7vw, 3.1rem); line-height: 1.1; }
   h3 { margin-top: 0.4rem; font-weight: 600; font-size: clamp(1rem, 3.8vw, 1.25rem); }
   .meta { margin-top: 0.35rem; color: var(--color-mist); font-size: 0.95rem; }
@@ -136,7 +148,7 @@ const fa = (n: number) => n.toLocaleString('fa-IR');
     border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.5); font-size: 0.95rem;
     transition: background-color 0.3s, color 0.3s, border-color 0.3s;
   }
-  .more:hover { background: #fff; color: var(--color-ink); border-color: #fff; }
+  .more:hover { color: var(--color-ink); border-color: #fff; }
 
   /* ---------- Controls ---------- */
   .controls { margin-top: 1.5rem; display: flex; flex-direction: column; align-items: center; }
@@ -169,13 +181,19 @@ const fa = (n: number) => n.toLocaleString('fa-IR');
     .controls { align-items: stretch; margin-top: 2rem; }
     .tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; }
     .tab {
-      padding-top: 0.9rem; border-top: 2px solid #2a2c30; color: var(--color-mist); font-size: 0.9rem; text-align: start;
+      position: relative; padding-top: 0.9rem; border-top: 2px solid #2a2c30; color: var(--color-mist); font-size: 0.9rem; text-align: start;
       transition: color 0.3s, border-color 0.3s;
     }
     .tab:hover { color: #fff; }
-    .tab[aria-current='true'] { color: #fff; border-top-color: var(--color-race); }
+    .tab[aria-current='true'] { color: #fff; }
+    /* the red mark slides in under the chosen name */
+    .tab::before { content: ''; position: absolute; inset: -2px 0 auto; height: 2px; background: var(--color-race); transform: scaleX(0); transform-origin: right; transition: transform 0.7s var(--ease-out-expo); }
+    .tab[aria-current='true']::before { transform: scaleX(1); }
     .note { text-align: start; }
   }
 
-  @media (prefers-reduced-motion: reduce) { .reel { scroll-behavior: auto; } }
+  @media (prefers-reduced-motion: reduce) {
+    .reel { scroll-behavior: auto; }
+    .slide:not(.is-current) .stage :global(.art), .slide:not(.is-current) .info > * { transform: none; opacity: 1; filter: none; }
+  }
 </style>

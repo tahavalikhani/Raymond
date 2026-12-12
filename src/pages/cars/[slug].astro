@@ -25,7 +25,7 @@ const total = photos.length + 1;
     <section class="gallery" aria-label="عکس‌های خودرو">
       <div class="shots" tabindex="0" data-shots aria-label="عکس‌ها؛ برای دیدن بقیه ورق بزنید">
         <figure class="shot">
-          <div class="stage"><CarArt shape={car.shape} class="art" shadow={0.7} /></div>
+          <div class="stage first" style={`view-transition-name: car-${car.slug}`}><CarArt shape={car.shape} class="art" shadow={0.7} /></div>
           <figcaption class="sr-only">{car.nameFa}، نمای کنار</figcaption>
         </figure>
         {photos.map((p) => (
@@ -59,7 +59,7 @@ const total = photos.length + 1;
           <span aria-current="page">{car.nameFa}</span>
         </nav>
 
-        <header class="title">
+        <header class="title" data-reveal="soft">
           <div>
             <h1>{car.nameFa}</h1>
             <p class="en" lang="en" dir="ltr">{car.nameEn}</p>
@@ -69,7 +69,7 @@ const total = photos.length + 1;
           </div>
         </header>
 
-        <dl class="highlights">
+        <dl class="highlights" data-reveal style="--delay:120ms" data-count>
           {car.highlights.map(([label, value, unit]) => (
             <div>
               <dt>{label}</dt>
@@ -78,7 +78,7 @@ const total = photos.length + 1;
           ))}
         </dl>
 
-        <div class="specs">
+        <div class="specs" data-stagger>
           {car.specs.map((g) => (
             <section class="group" aria-labelledby={`g-${g.title}`}>
               <h2 id={`g-${g.title}`}>{g.title}</h2>
@@ -95,7 +95,7 @@ const total = photos.length + 1;
           </section>
         </div>
 
-        <aside class="ask" id="ask">
+        <aside class="ask" id="ask" data-reveal>
           <div>
             <h2>این خودرو یا مشابهش را می‌خواهید؟</h2>
             <p>قیمت روز، شرایط پرداخت و زمان تحویل را از کارشناسان رایموند بپرسید.</p>
@@ -106,7 +106,7 @@ const total = photos.length + 1;
           </div>
         </aside>
 
-        <a class="next" href={carUrl(next.slug)}>
+        <a class="next" data-reveal href={carUrl(next.slug)}>
           <span>خودروی بعدی</span>
           <b>{next.nameFa}</b>
           <span class="en" lang="en" dir="ltr">{next.nameEn}</span>
@@ -124,6 +124,34 @@ const total = photos.length + 1;
 </Base>
 
 <script>
+  // the big numbers count up when they come into view
+  const counters = document.querySelector<HTMLElement>('[data-count]');
+  if (counters && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const fa = '۰۱۲۳۴۵۶۷۸۹';
+    const nums = [...counters.querySelectorAll<HTMLElement>('dd b')].map((el) => {
+      const raw = el.textContent ?? '';
+      const ascii = [...raw].map((ch) => (fa.includes(ch) ? String(fa.indexOf(ch)) : ch === '٫' ? '.' : ch)).join('');
+      const value = parseFloat(ascii);
+      const decimals = ascii.includes('.') ? ascii.split('.')[1].length : 0;
+      return { el, raw, value, decimals };
+    }).filter((n) => !Number.isNaN(n.value));
+    const show = (n: (typeof nums)[number], v: number) =>
+      (n.el.textContent = v.toLocaleString('fa-IR', { minimumFractionDigits: n.decimals, maximumFractionDigits: n.decimals, useGrouping: false }));
+    nums.forEach((n) => show(n, 0));
+    counters.addEventListener('reveal', () => {
+      const t0 = performance.now();
+      const D = 1600;
+      const tick = (t: number) => {
+        const k = Math.min(1, (t - t0) / D);
+        const e = 1 - Math.pow(2, -10 * k); // ease-out-expo
+        nums.forEach((n) => show(n, n.value * e));
+        if (k < 1) requestAnimationFrame(tick);
+        else nums.forEach((n) => (n.el.textContent = n.raw));
+      };
+      requestAnimationFrame(tick);
+    }, { once: true });
+  }
+
   const shots = document.querySelector<HTMLElement>('[data-shots]');
   if (shots) {
     const thumbs = [...document.querySelectorAll<HTMLButtonElement>('[data-thumb]')];
@@ -169,6 +197,11 @@ const total = photos.length + 1;
   }
   .counter b { color: #fff; font-weight: 600; }
   .thumbs { display: none; }
+
+  /* the first picture settles in as the page opens */
+  .first :global(.art) { animation: settle-in 1.6s var(--ease-out-expo) both; }
+  @keyframes settle-in { from { opacity: 0; transform: translateX(6%) scale(1.04); filter: blur(4px); } }
+  @media (prefers-reduced-motion: reduce) { .first :global(.art) { animation: none; } }
 
   /* ---------- Details ---------- */
   .details { color: var(--color-ink); padding-block: 1.75rem 4rem; }

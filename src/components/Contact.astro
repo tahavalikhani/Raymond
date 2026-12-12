@@ -13,14 +13,14 @@ const ways = [
   <div class="glow" aria-hidden="true"></div>
   <div class="wrap grid">
     <div class="copy">
-      <p class="kicker">تماس با رایموند</p>
-      <h2 id="contact-title">خودروی موردنظرتان را <b>به ما بگویید.</b></h2>
-      <p class="lead">
+      <p class="kicker" data-reveal>تماس با رایموند</p>
+      <h2 id="contact-title" data-reveal="soft" style="--delay:80ms">خودروی موردنظرتان را <b>به ما بگویید.</b></h2>
+      <p class="lead" data-reveal style="--delay:200ms">
         مدل، سال و بودجه‌تان را بگویید؛ کارشناسان رایموند شرایط خرید و زمان تحویل را برایتان توضیح می‌دهند.
       </p>
     </div>
 
-    <ul class="ways">
+    <ul class="ways" data-stagger>
       {ways.map((w) => (
         <li>
           <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={w.icon} /></svg></span>

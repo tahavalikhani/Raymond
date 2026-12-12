@@ -18,17 +18,17 @@ const fa = (n: number) => n.toLocaleString('fa-IR');
           <span aria-hidden="true">/</span>
           <span aria-current="page">خودروها</span>
         </nav>
-        <h1>خودروهایی که آورده‌ایم</h1>
+        <h1 data-reveal="soft">خودروهایی که آورده‌ایم</h1>
         <p class="count">{fa(cars.length)} خودرو</p>
       </div>
     </section>
 
     <section class="list on-paper" aria-label="فهرست خودروها">
-      <ul class="wrap grid">
+      <ul class="wrap grid" data-stagger>
         {cars.map((c) => (
           <li>
             <a class="card" href={carUrl(c.slug)}>
-              <span class="stage">
+              <span class="stage" style={`view-transition-name: car-${c.slug}`}>
                 <CarArt shape={c.shape} class="art" shadow={0.7} />
               </span>
               <span class="body">

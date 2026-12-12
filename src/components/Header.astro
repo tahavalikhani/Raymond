@@ -50,9 +50,20 @@ const links = [
   const header = document.querySelector<HTMLElement>('[data-header]');
   const menu = document.querySelector<HTMLDialogElement>('[data-menu]');
 
-  // Header gets a solid background once the page has scrolled.
-  const onScroll = () => header?.classList.toggle('is-solid', scrollY > 24);
-  addEventListener('scroll', onScroll, { passive: true });
+  // Solid background once the page has scrolled; slides away while reading down, back on the way up.
+  let lastY = scrollY;
+  let ticking = false;
+  const onScroll = () => {
+    ticking = false;
+    const y = scrollY;
+    header?.classList.toggle('is-solid', y > 24);
+    if (y < 160 || y < lastY - 4) header?.classList.remove('is-hidden');
+    else if (y > lastY + 4) header?.classList.add('is-hidden');
+    lastY = y;
+  };
+  addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+  }, { passive: true });
   onScroll();
 
   document.querySelector('[data-menu-open]')?.addEventListener('click', () => menu?.showModal());
@@ -66,10 +77,11 @@ const links = [
     inset: 0 0 auto;
     z-index: 50;
     padding-top: env(safe-area-inset-top);
-    transition: background-color 0.4s, border-color 0.4s, backdrop-filter 0.4s;
+    transition: background-color 0.5s, border-color 0.5s, backdrop-filter 0.5s, transform 0.7s var(--ease-out-expo);
     border-bottom: 1px solid transparent;
-    animation: drop 0.9s var(--ease-out-quart) 0.15s both;
+    animation: drop 1s var(--ease-out-expo) 0.1s backwards;
   }
+  .site-header.is-hidden { transform: translateY(-105%); }
   @keyframes drop { from { opacity: 0; transform: translateY(-100%); } }
   .site-header.is-solid {
     background: rgb(10 10 11 / 0.92);

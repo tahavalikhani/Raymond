@@ -1,0 +1,167 @@
+---
+// Hero option د: the cars themselves. The imported cars change on their own, each with its
+// model name huge behind it. With real photos this becomes a photo showcase.
+import CarSolid from './CarSolid.astro';
+import { cars, carUrl, DELIVERY } from '../../data/cars';
+
+const short: Record<string, string> = {
+  'porsche-911-carrera-s': '911',
+  'mercedes-amg-g63': 'G 63',
+  'range-rover-sport': 'SPORT',
+  'mercedes-benz-s580': 'S 580',
+  'lexus-lx600': 'LX 600',
+  'toyota-land-cruiser-300': 'LC 300',
+};
+const fa2 = (n: number) => n.toLocaleString('fa-IR', { minimumIntegerDigits: 2 });
+---
+<section id="top" class="hero" data-hero data-showcase>
+  <div class="inner wrap">
+    <div class="copy">
+      <h1><span class="l1">واردات و فروش</span> <span class="l2">خودروهای منطقه&nbsp;آزاد</span></h1>
+      <p class="sub">خودروهای خارجی را از بازارهای معتبر جهان وارد می‌کنیم و با مدارک کامل در {DELIVERY} به شما تحویل می‌دهیم.</p>
+      <div class="ctas">
+        <a class="btn btn-red btn-sheen" href="#cars">دیدن خودروها</a>
+        <a class="btn btn-ghost" href="#contact">تماس با ما</a>
+      </div>
+    </div>
+
+    <div class="stage" aria-roledescription="نمایش خودروها" aria-label="خودروهایی که آورده‌ایم">
+      {cars.map((c, i) => (
+        <a class:list={['slide', { 'is-on': i === 0 }]} href={carUrl(c.slug)} data-slide aria-hidden={i === 0 ? undefined : 'true'} tabindex={i === 0 ? undefined : -1}>
+          <span class="name" lang="en" dir="ltr" style={`--n:${short[c.slug].length}`}>{short[c.slug]}</span>
+          <CarSolid shape={c.shape} id={`hs${i}`} class="car" />
+          <span class="cap"><span lang="en" dir="ltr">{c.nameEn}</span><span class="dot" aria-hidden="true">·</span>مدل {c.year}</span>
+        </a>
+      ))}
+      <div class="pager">
+        <span class="count" aria-hidden="true"><b data-now>{fa2(1)}</b> / {fa2(cars.length)}</span>
+        <div class="bars">
+          {cars.map((c, i) => (
+            <button type="button" class:list={['bar', { 'is-on': i === 0 }]} data-bar={i} aria-label={`نمایش ${c.nameFa}`}><span></span></button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-showcase]');
+  if (root) {
+    const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
+    const bars = [...root.querySelectorAll<HTMLButtonElement>('[data-bar]')];
+    const now = root.querySelector('[data-now]');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const STAY = 4600;
+    let i = 0;
+    let timer = 0;
+
+    const show = (k: number) => {
+      const prev = slides[i];
+      i = (k + slides.length) % slides.length;
+      if (prev !== slides[i]) {
+        prev.classList.remove('is-on');
+        prev.classList.add('is-off');
+        prev.setAttribute('aria-hidden', 'true');
+        prev.tabIndex = -1;
+        setTimeout(() => prev.classList.remove('is-off'), 1200);
+      }
+      slides[i].classList.add('is-on');
+      slides[i].removeAttribute('aria-hidden');
+      slides[i].removeAttribute('tabindex');
+      bars.forEach((b, n) => {
+        b.classList.toggle('is-on', n === i);
+        b.classList.toggle('is-done', n < i);
+      });
+      if (now) now.textContent = (i + 1).toLocaleString('fa-IR', { minimumIntegerDigits: 2 });
+      schedule();
+    };
+    const schedule = () => {
+      clearTimeout(timer);
+      if (!calm && !document.hidden) timer = window.setTimeout(() => show(i + 1), STAY);
+    };
+    bars.forEach((b, n) => b.addEventListener('click', () => show(n)));
+    document.addEventListener('visibilitychange', schedule);
+    root.style.setProperty('--stay', `${STAY}ms`);
+    // wait for the entrance before the first change
+    setTimeout(schedule, 1200);
+  }
+</script>
+
+<style>
+  .hero { position: relative; min-height: 100svh; display: flex; isolation: isolate; overflow: hidden; background: var(--color-ink); }
+  .inner {
+    width: 100%; display: flex; flex-direction: column; justify-content: center; gap: clamp(1.5rem, 4svh, 2.5rem);
+    padding-block: calc(clamp(5.5rem, 13svh, 7.5rem) + env(safe-area-inset-top)) calc(1.5rem + env(safe-area-inset-bottom));
+  }
+  .copy { display: flex; flex-direction: column; align-items: center; text-align: center; transform: translateY(calc(var(--hero-p, 0) * -5rem)); opacity: calc(1 - var(--hero-p, 0) * 1.5); }
+  h1 { font-weight: 300; font-size: clamp(2rem, 9.5vw, 4.4rem); line-height: 1.3; }
+  h1 span { display: block; }
+  .l2 { font-weight: 700; }
+  .sub { margin-top: 0.9rem; max-width: 30em; color: var(--color-mist); font-size: clamp(0.95rem, 3.9vw, 1.15rem); line-height: 1.9; text-wrap: balance; }
+  .ctas { display: flex; gap: 0.75rem; width: 100%; max-width: 26rem; margin-top: clamp(1.25rem, 3.5svh, 2.25rem); }
+  .ctas .btn { flex: 1; }
+
+  /* ---------- The showcase ---------- */
+  .stage { position: relative; display: grid; transform: translateY(calc(var(--hero-p, 0) * -3rem)); opacity: calc(1 - var(--hero-p, 0) * 1.3); }
+  .slide { grid-area: 1 / 1; position: relative; display: grid; justify-items: center; align-content: end; padding-top: 1rem; visibility: hidden; }
+  .slide.is-on, .slide.is-off { visibility: visible; }
+  .name {
+    position: absolute; inset-inline: -50%; top: 50%; translate: 0 -62%;
+    text-align: center; white-space: nowrap; pointer-events: none;
+    font-family: var(--font-en); font-weight: 500; line-height: 1;
+    font-size: min(calc(150vw / (var(--n) * 0.7 + 1)), 15rem);
+    color: transparent; -webkit-text-stroke: 1px rgb(255 255 255 / 0.16);
+  }
+  .car { position: relative; width: min(100%, 40rem); height: auto; }
+  .cap { margin-top: 0.4rem; font-size: 0.9rem; color: var(--color-mist); display: inline-flex; gap: 0.5rem; }
+  .cap [lang='en'] { color: #fff; }
+
+  /* change: the old car drives off to the left, the new one rolls in from the right */
+  .slide .car, .slide .name, .slide .cap { opacity: 0; transition: none; }
+  .slide.is-on .car { animation: car-in 1.3s var(--ease-out-expo) both; }
+  .slide.is-on .name { animation: name-in 1.6s var(--ease-out-expo) both; }
+  .slide.is-on .cap { animation: cap-in 1s var(--ease-out-expo) 0.35s both; }
+  .slide.is-off .car { animation: car-out 0.9s var(--ease-in-out-quart) both; }
+  .slide.is-off .name { animation: name-out 0.7s ease both; }
+  .slide.is-off .cap { animation: name-out 0.4s ease both; }
+  @keyframes car-in { from { opacity: 0; transform: translateX(18%); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+  @keyframes car-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-22%); filter: blur(6px); } }
+  @keyframes name-in { from { opacity: 0; letter-spacing: 0.25em; } to { opacity: 1; letter-spacing: 0; } }
+  @keyframes name-out { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes cap-in { from { opacity: 0; transform: translateY(0.5rem); } to { opacity: 1; transform: none; } }
+
+  .pager { margin-top: 1rem; display: flex; align-items: center; justify-content: center; gap: 1rem; }
+  .count { font-family: var(--font-en); font-size: 0.85rem; color: var(--color-mist); min-width: 3.5rem; }
+  .count b { color: #fff; font-weight: 500; }
+  .bars { display: flex; gap: 0.35rem; }
+  .bar { width: 2.25rem; height: 2.75rem; display: grid; align-items: center; }
+  .bar span { position: relative; height: 2px; background: rgb(255 255 255 / 0.18); overflow: hidden; border-radius: 2px; }
+  .bar span::after { content: ''; position: absolute; inset: 0; background: #fff; transform: scaleX(0); transform-origin: right; }
+  .bar.is-done span::after { transform: scaleX(1); }
+  .bar.is-on span::after { animation: fill var(--stay, 4.6s) linear both; background: var(--color-race); }
+  @keyframes fill { to { transform: scaleX(1); } }
+
+  h1, .sub, .ctas, .pager { animation: rise 1.2s var(--ease-out-expo) both; }
+  h1 { animation-delay: 0.2s; }
+  .sub { animation-delay: 0.35s; }
+  .ctas { animation-delay: 0.5s; }
+  .pager { animation-delay: 0.9s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(1rem); filter: blur(6px); } }
+
+  @media (min-width: 64rem) {
+    .inner { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: center; gap: 3rem; padding-top: 6rem; }
+    .copy { align-items: flex-start; text-align: start; }
+    h1 { font-size: clamp(2.75rem, 4.2vw, 4.2rem); }
+    .ctas { width: auto; }
+    .ctas .btn { flex: none; min-width: 11rem; }
+    .name { font-size: min(calc(95vw / (var(--n) * 0.7 + 1)), 14rem); inset-inline: -20%; }
+    .pager { justify-content: flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slide.is-on .car, .slide.is-on .name, .slide.is-on .cap { animation: none; opacity: 1; }
+    .slide.is-off { visibility: hidden; }
+    h1, .sub, .ctas, .pager, .bar.is-on span::after { animation: none; }
+    .bar.is-on span::after { transform: scaleX(1); }
+  }
+</style>
