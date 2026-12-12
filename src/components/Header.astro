@@ -1,16 +1,22 @@
 ---
 import Logo from './Logo.astro';
 
+interface Props {
+  /** False on inner pages: section links then lead back to the home page. */
+  onHome?: boolean;
+}
+const { onHome = true } = Astro.props;
+const home = onHome ? '' : '/';
 const links = [
-  { href: '#cars', label: 'خودروها' },
-  { href: '#about', label: 'درباره ما' },
-  { href: '#process', label: 'روند کار' },
-  { href: '#contact', label: 'تماس' },
+  { href: `${home}#cars`, label: 'خودروها' },
+  { href: `${home}#about`, label: 'درباره ما' },
+  { href: `${home}#process`, label: 'روند کار' },
+  { href: `${home}#contact`, label: 'تماس' },
 ];
 ---
 <header class="site-header" data-header>
   <div class="bar wrap">
-    <a class="brand" href="#top" aria-label="رایموند، صفحه‌ی اصلی">
+    <a class="brand" href={onHome ? '#top' : '/'} aria-label="رایموند، صفحه‌ی اصلی">
       <Logo class="brand-mark" />
       <span>رایموند</span>
     </a>
@@ -19,7 +25,7 @@ const links = [
       {links.map((l) => <a href={l.href}>{l.label}</a>)}
     </nav>
 
-    <a class="desk-cta" href="#contact">مشاوره خرید</a>
+    <a class="desk-cta" href={`${home}#contact`}>مشاوره خرید</a>
 
     <button class="menu-btn" type="button" aria-label="باز کردن منو" aria-haspopup="dialog" data-menu-open>
       <span></span>
@@ -36,7 +42,7 @@ const links = [
     {links.map((l, i) => <a href={l.href} style={`--i:${i}`} data-menu-link>{l.label}</a>)}
   </nav>
   <div class="menu-foot wrap">
-    <a class="menu-cta" href="#contact" data-menu-link>مشاوره خرید</a>
+    <a class="menu-cta" href={`${home}#contact`} data-menu-link>مشاوره خرید</a>
   </div>
 </dialog>
 
@@ -66,7 +72,7 @@ const links = [
   }
   @keyframes drop { from { opacity: 0; transform: translateY(-100%); } }
   .site-header.is-solid {
-    background: rgb(10 10 11 / 0.78);
+    background: rgb(10 10 11 / 0.92);
     backdrop-filter: blur(14px) saturate(1.2);
     -webkit-backdrop-filter: blur(14px) saturate(1.2);
     border-bottom-color: rgb(255 255 255 / 0.07);

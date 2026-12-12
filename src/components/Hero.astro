@@ -7,11 +7,11 @@ import HeroRoad from './HeroRoad.astro';
   <div class="hero-inner wrap">
     <div class="copy">
       <h1>
-        <span class="l1">از جاده‌های جهان،</span>
-        <span class="l2">تا پلاکِ شما</span>
+        <span class="l1">واردات و فروش</span>
+        <span class="l2">خودروهای منطقه&nbsp;آزاد</span>
       </h1>
       <p class="sub">
-        واردات و فروش خودروهای خارجی در مناطق&nbsp;آزاد؛ از انتخاب تا تحویل، کنار شما هستیم.
+        خودروهای خارجی را از بازارهای معتبر جهان وارد می‌کنیم و با مدارک کامل در کیش، قشم و دیگر مناطق&nbsp;آزاد به شما تحویل می‌دهیم.
       </p>
       <div class="ctas">
         <a class="btn btn-red" href="#cars">دیدن خودروها</a>
@@ -72,18 +72,19 @@ import HeroRoad from './HeroRoad.astro';
   }
   @keyframes glow-in { from { opacity: 0; } }
 
-  /* ---------- Phone and tablet: road on top, centred text, buttons in thumb reach ---------- */
+  /* ---------- Phone and tablet: road on top, then centred text and buttons, as one group ---------- */
   .hero-inner {
     display: flex;
     flex-direction: column;
+    justify-content: center;
     padding-top: calc(4.5rem + env(safe-area-inset-top));
     padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
   }
-  .visual { order: -1; height: clamp(13rem, 40svh, 26rem); display: grid; place-items: center; }
+  .visual { order: -1; height: clamp(9rem, 27svh, 15rem); display: grid; place-items: center; }
   .visual :global(.road-scroll), .visual :global(.road-tilt) { height: 100%; }
-  .copy { display: flex; flex-direction: column; align-items: center; text-align: center; flex: 1; padding-top: 1.25rem; }
+  .copy { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: clamp(1rem, 3svh, 1.75rem); }
 
-  h1 { font-weight: 300; font-size: clamp(2.25rem, 10.4vw, 3.6rem); line-height: 1.3; }
+  h1 { font-weight: 300; font-size: clamp(1.95rem, 9vw, 3.4rem); line-height: 1.35; }
   h1 span { display: block; }
   .l2 { font-weight: 700; }
   .sub {
@@ -94,7 +95,7 @@ import HeroRoad from './HeroRoad.astro';
     line-height: 1.9;
     text-wrap: balance;
   }
-  .ctas { display: flex; gap: 0.75rem; width: 100%; max-width: 28rem; margin-top: auto; padding-top: 1.75rem; }
+  .ctas { display: flex; gap: 0.75rem; width: 100%; max-width: 28rem; margin-top: clamp(1.5rem, 4svh, 2.25rem); }
   .btn {
     position: relative;
     overflow: hidden;
@@ -148,11 +149,11 @@ import HeroRoad from './HeroRoad.astro';
       padding-top: 5rem;
       padding-bottom: 3rem;
     }
-    .visual { order: 0; height: min(74svh, 40rem); }
+    .visual { order: 0; height: min(60svh, 33rem); margin-top: 0; }
     .copy { align-items: flex-start; text-align: start; flex: none; padding-top: 0; }
-    h1 { font-size: clamp(3rem, 5vw, 5rem); line-height: 1.25; }
+    h1 { font-size: clamp(2.75rem, 4.4vw, 4.4rem); line-height: 1.3; }
     .sub { margin-top: 1.25rem; font-size: clamp(1rem, 1.25vw, 1.2rem); max-width: 28em; }
-    .ctas { width: auto; max-width: none; margin-top: 2.25rem; padding-top: 0; }
+    .ctas { width: auto; max-width: none; margin-top: 2.25rem; }
     .btn { flex: none; }
 
     .scroll-cue {

@@ -1,0 +1,23 @@
+---
+// Placeholder side view of a car (line art). Swap for real photos later.
+import { profiles, type CarShape } from '../lib/car-art';
+
+interface Props {
+  shape: CarShape;
+  class?: string;
+  /** Darkness of the ground shadow, 0 to 1. */
+  shadow?: number;
+}
+const { shape, class: cls, shadow = 0.55 } = Astro.props;
+const p = profiles[shape];
+---
+<svg class={cls} viewBox="30 30 600 200" aria-hidden="true" focusable="false">
+  <ellipse cx="330" cy="204" rx="280" ry="9" fill="#000" opacity={shadow} />
+  <g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d={p.body} />
+    <path d={p.lines} stroke-width="1.4" opacity="0.7" />
+    <Fragment set:html={p.wheels} />
+  </g>
+  <path d={p.head} stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none" />
+  <path d={p.tail} stroke="#D7192B" stroke-width="4" stroke-linecap="round" fill="none" />
+</svg>

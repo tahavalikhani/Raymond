@@ -2,21 +2,23 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
+import Cars from '../components/Cars.astro';
 ---
 <Base>
   <Header />
   <main>
     <Hero />
-    <!-- Next sections (cars, about, process, contact) are added after review. -->
-    <section id="cars" class="next">
+    <Cars />
+    <!-- Next sections (about, process, contact) are added after review. -->
+    <section id="about" class="next">
       <div class="wrap">
-        <p>بخش‌های بعدی (خودروها، درباره رایموند، روند کار، تماس) پس از تأیید شما ساخته می‌شوند.</p>
+        <p>بخش‌های بعدی (درباره رایموند، روند کار، تماس) پس از تأیید شما ساخته می‌شوند.</p>
       </div>
     </section>
   </main>
 </Base>
 
 <style>
-  .next { min-height: 60svh; display: grid; place-items: center; background: var(--color-paper); color: var(--color-ink); text-align: center; }
+  .next { min-height: 40svh; display: grid; place-items: center; background: var(--color-paper); color: var(--color-ink); text-align: center; }
   .next p { color: var(--color-steel); font-size: 1rem; line-height: 1.9; max-width: 28em; margin-inline: auto; }
 </style>

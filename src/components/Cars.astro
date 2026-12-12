@@ -1,0 +1,181 @@
+---
+// "Showroom": one car at a time under a spotlight. Swipe on phones; names to pick from on desktop.
+import CarArt from './CarArt.astro';
+import { cars, carUrl } from '../data/cars';
+
+const fa = (n: number) => n.toLocaleString('fa-IR');
+---
+<section id="cars" class="cars" aria-labelledby="cars-title">
+  <div class="wrap head">
+    <h2 id="cars-title">خودروهایی که آورده‌ایم</h2>
+    <p>نمونه‌ای از خودروهایی که وارد و تحویل داده‌ایم.</p>
+  </div>
+
+  <div class="reel" tabindex="0" aria-label="خودروها؛ برای دیدن بقیه ورق بزنید" data-reel>
+    {cars.map((c, i) => (
+      <article class="slide" aria-label={`${fa(i + 1)} از ${fa(cars.length)}: ${c.nameFa}`}>
+        <div class="slide-inner wrap">
+          <div class="stage">
+            <CarArt shape={c.shape} class="art" shadow={0.7} />
+            <span class="floor" aria-hidden="true"></span>
+          </div>
+          <div class="info">
+            <span class:list={['chip', { live: c.status === 'موجود' }]}>{c.status}</span>
+            <p class="en" lang="en" dir="ltr">{c.nameEn}</p>
+            <h3>{c.nameFa}</h3>
+            <p class="meta">مدل {c.year}، تحویل در {c.zone}</p>
+            <a class="more" href={carUrl(c.slug)}>مشاهده‌ی جزئیات</a>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <div class="wrap controls">
+    <div class="pager">
+      <button type="button" class="arrow" aria-label="خودروی قبلی" data-prev>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+      </button>
+      <span class="count" aria-live="polite"><b data-count>{fa(1)}</b> از {fa(cars.length)}</span>
+      <button type="button" class="arrow" aria-label="خودروی بعدی" data-next>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+      </button>
+    </div>
+    <div class="tabs" role="group" aria-label="انتخاب خودرو">
+      {cars.map((c, i) => (
+        <button type="button" class="tab" data-tab={i} aria-current={i === 0 ? 'true' : undefined}>{c.nameFa}</button>
+      ))}
+    </div>
+    <p class="note">خودروها و اطلاعات نمونه هستند.</p>
+  </div>
+</section>
+
+<script>
+  const reel = document.querySelector<HTMLElement>('[data-reel]');
+  if (reel) {
+    const slides = [...reel.querySelectorAll<HTMLElement>('.slide')];
+    const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    const count = document.querySelector('[data-count]');
+    const prev = document.querySelector<HTMLButtonElement>('[data-prev]');
+    const next = document.querySelector<HTMLButtonElement>('[data-next]');
+    let current = 0;
+
+    const go = (i: number) => {
+      const k = Math.max(0, Math.min(slides.length - 1, i));
+      // Scroll the reel only, never the page. In RTL, scrollLeft runs from 0 to negative.
+      reel.scrollTo({ left: -k * reel.clientWidth, behavior: 'smooth' });
+    };
+    const update = () => {
+      const i = Math.round(Math.abs(reel.scrollLeft) / reel.clientWidth);
+      if (i === current) return;
+      current = i;
+      if (count) count.textContent = (i + 1).toLocaleString('fa-IR');
+      tabs.forEach((t, k) => (k === i ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')));
+      if (prev) prev.disabled = i === 0;
+      if (next) next.disabled = i === slides.length - 1;
+    };
+    if (prev) prev.disabled = true;
+    reel.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+    prev?.addEventListener('click', () => go(current - 1));
+    next?.addEventListener('click', () => go(current + 1));
+    tabs.forEach((t, k) => t.addEventListener('click', () => go(k)));
+  }
+</script>
+
+<style>
+  .cars {
+    position: relative;
+    background: var(--color-ink);
+    padding-block: clamp(4rem, 11vw, 8rem) clamp(3rem, 7vw, 5rem);
+    border-top: 1px solid rgb(255 255 255 / 0.06);
+  }
+  .head h2 { font-weight: 300; font-size: clamp(1.9rem, 4vw, 3.4rem); line-height: 1.3; }
+  .head p { margin-top: 0.5rem; color: var(--color-mist); font-size: clamp(0.95rem, 1.2vw, 1.1rem); }
+
+  /* ---------- The reel: one car per screen width, native swipe ---------- */
+  .reel {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    margin-top: clamp(1.5rem, 4vw, 3rem);
+    outline-offset: -2px;
+  }
+  .reel::-webkit-scrollbar { display: none; }
+  .slide { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+  .slide-inner { display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    max-width: 34rem;
+    aspect-ratio: 16 / 9;
+    display: grid;
+    place-items: end center;
+    color: #f1f1f2;
+    background:
+      radial-gradient(45% 55% at 50% 0%, rgb(255 255 255 / 0.12), transparent 70%),
+      radial-gradient(55% 16% at 50% 90%, rgb(215 25 43 / 0.18), transparent 70%);
+  }
+  .stage :global(.art) { width: 96%; margin-bottom: 7%; }
+  .floor { position: absolute; bottom: 8%; inset-inline: 2%; height: 1px; background: linear-gradient(90deg, transparent, #3a3c42, transparent); }
+
+  .info { display: flex; flex-direction: column; align-items: center; margin-top: 0.5rem; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: var(--color-mist);
+    padding: 0.25rem 0.75rem; border: 1px solid rgb(255 255 255 / 0.14); border-radius: 999px;
+  }
+  .chip.live { color: #fff; }
+  .chip.live::before { content: ''; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--color-race); }
+  .en { margin-top: 0.9rem; font-family: var(--font-en); font-weight: 300; font-size: clamp(1.6rem, 7vw, 3.1rem); line-height: 1.1; }
+  h3 { margin-top: 0.4rem; font-weight: 600; font-size: clamp(1rem, 3.8vw, 1.25rem); }
+  .meta { margin-top: 0.35rem; color: var(--color-mist); font-size: 0.95rem; }
+  .more {
+    margin-top: 1.4rem; display: inline-flex; align-items: center; height: 3.25rem; padding-inline: 1.8rem;
+    border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.5); font-size: 0.95rem;
+    transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+  }
+  .more:hover { background: #fff; color: var(--color-ink); border-color: #fff; }
+
+  /* ---------- Controls ---------- */
+  .controls { margin-top: 1.5rem; display: flex; flex-direction: column; align-items: center; }
+  .pager { display: flex; align-items: center; gap: 1.25rem; }
+  .arrow {
+    width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center;
+    border: 1px solid rgb(255 255 255 / 0.25); color: #fff; transition: opacity 0.3s, background-color 0.3s;
+  }
+  .arrow svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .arrow:disabled { opacity: 0.25; cursor: default; }
+  .arrow:not(:disabled):hover { background: rgb(255 255 255 / 0.08); }
+  .count { color: var(--color-mist); font-size: 0.95rem; min-width: 4.5rem; text-align: center; }
+  .count b { color: #fff; font-weight: 600; }
+  .tabs { display: none; }
+  .note { margin-top: 1.75rem; font-size: 0.8rem; color: var(--color-steel); }
+
+  /* ---------- Desktop: info beside the car, names to pick from ---------- */
+  @media (min-width: 64rem) {
+    .slide-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      align-items: center;
+      gap: 3rem;
+      text-align: start;
+    }
+    .stage { max-width: none; }
+    .info { order: -1; align-items: flex-start; margin-top: 0; }
+    .en { white-space: nowrap; font-size: clamp(2.2rem, 3.2vw, 3.2rem); }
+    .pager { display: none; }
+    .controls { align-items: stretch; margin-top: 2rem; }
+    .tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; }
+    .tab {
+      padding-top: 0.9rem; border-top: 2px solid #2a2c30; color: var(--color-mist); font-size: 0.9rem; text-align: start;
+      transition: color 0.3s, border-color 0.3s;
+    }
+    .tab:hover { color: #fff; }
+    .tab[aria-current='true'] { color: #fff; border-top-color: var(--color-race); }
+    .note { text-align: start; }
+  }
+
+  @media (prefers-reduced-motion: reduce) { .reel { scroll-behavior: auto; } }
+</style>

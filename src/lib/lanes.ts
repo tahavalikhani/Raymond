@@ -44,9 +44,18 @@ function sample(d: string, steps = 24): { p: Pt; t: Pt }[] {
  * offset > 0 is the right-hand lane for traffic driving from the start line to the end.
  * reverse = true makes the path run the other way, for oncoming traffic.
  */
-export function lane(d: string, offset: number, reverse = false): string {
+export function lane(d: string, offset: number, reverse = false, trimEnd = 0): string {
   let pts = sample(d).map(({ p, t }) => [p[0] - t[1] * offset, p[1] + t[0] * offset] as Pt);
   pts = pts.filter((p, i) => i === 0 || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > 0.25);
   if (reverse) pts.reverse();
+  // Shorten the lane by trimEnd units, so a car driving it stops before the end.
+  for (let left = trimEnd; left > 0 && pts.length > 2; ) {
+    const [a, b] = [pts[pts.length - 2], pts[pts.length - 1]];
+    const seg = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (seg <= left) { pts.pop(); left -= seg; continue; }
+    const k = (seg - left) / seg;
+    pts[pts.length - 1] = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+    left = 0;
+  }
   return 'M' + pts.map((p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(' L');
 }
