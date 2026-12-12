@@ -1,0 +1,104 @@
+---
+// The hero visual: the brand's R drawn as a night road, with light trails of
+// traffic in both lanes (red tail lights going, white headlights coming).
+import { TRACK, MARK_TRANSFORM, startLine } from '../lib/mark';
+import { lane } from '../lib/lanes';
+
+const going = lane(TRACK, 4.2); // right-hand lane, start line -> end
+const coming = lane(TRACK, -4.2, true); // other lane, end -> start line
+
+// Each trail: lane, colour, trail length (of 1000), seconds per lap, start delay.
+const trails = [
+  { d: going, kind: 'tail', len: 120, dur: 5.2, delay: 2.1 },
+  { d: coming, kind: 'head', len: 90, dur: 6.4, delay: 2.9 },
+  { d: going, kind: 'tail', len: 70, dur: 7.6, delay: 5.4 },
+  { d: coming, kind: 'head', len: 60, dur: 8.8, delay: 7.2 },
+];
+---
+<div class="road-scroll">
+  <div class="road-tilt" data-tilt>
+    <svg class="road" viewBox="0 0 230 215" role="img" aria-label="حرف R لوگوی رایموند به شکل یک جاده در شب">
+      <g transform={MARK_TRANSFORM} fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path class="ambient" d={TRACK} stroke="#D7192B" stroke-width="46" />
+        <path class="draw edge" d={TRACK} pathLength="1000" stroke="#fff" stroke-width="19.6" />
+        <path class="draw asphalt" d={TRACK} pathLength="1000" stroke="#141518" stroke-width="17" />
+        <path class="centre" d={TRACK} stroke="#fff" stroke-width=".8" stroke-dasharray="5 6" stroke-linecap="butt" />
+        <g class="flag">
+          {startLine('#fff', '#141518').map((c, i) => (
+            <rect x={c.x} y={c.y} width="6" height="6" fill={c.fill} style={`--i:${i}`} />
+          ))}
+        </g>
+        {trails.map((t) => (
+          <g class={`trail ${t.kind}`} style={`--len:${t.len};--dur:${t.dur}s;--delay:${t.delay}s`}>
+            <path class="glow" d={t.d} pathLength="1000" />
+            <path class="core" d={t.d} pathLength="1000" />
+          </g>
+        ))}
+      </g>
+    </svg>
+  </div>
+</div>
+
+<style>
+  .road-scroll { display: grid; place-items: center; width: 100%; }
+  .road-tilt {
+    transform: perspective(1400px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.9s var(--ease-out-quart);
+    will-change: transform;
+  }
+  .road { display: block; height: 100%; width: auto; max-width: 100%; overflow: visible; }
+
+  /* 1. The road draws itself */
+  .draw {
+    stroke-dasharray: 1000 1000;
+    stroke-dashoffset: 1000;
+    animation: draw 1.9s var(--ease-in-out-quart) 0.25s forwards;
+  }
+  .edge { opacity: 0.85; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  /* 2. Lane markings and the glow come up after it */
+  .centre { opacity: 0; animation: fade-to 0.8s ease 1.7s forwards; --to: 0.5; }
+  .ambient { opacity: 0; animation: fade-to 1.2s ease 1.6s forwards, breathe 5s ease-in-out 2.8s infinite; --to: 0.06; }
+  @keyframes fade-to { to { opacity: var(--to); } }
+  @keyframes breathe { 0%, 100% { opacity: 0.06; } 50% { opacity: 0.11; } }
+
+  /* 3. Start line lights up square by square, like start lights */
+  .flag rect { opacity: 0; animation: light 0.25s ease forwards; animation-delay: calc(1.55s + var(--i) * 0.09s); }
+  @keyframes light { 0% { opacity: 0; } 60% { opacity: 1; } 75% { opacity: 0.4; } 100% { opacity: 1; } }
+
+  /* 4. Light trails: traffic in both lanes */
+  .trail path { stroke-dasharray: calc(var(--len) * 1px) 3000px; stroke-dashoffset: calc(var(--len) * 1px); }
+  .trail path { animation: drive var(--dur) linear var(--delay) infinite; }
+  .trail .glow { stroke-width: 5.5; opacity: 0.28; }
+  .trail .core { stroke-width: 1.5; }
+  .tail path { stroke: #ff2d3f; }
+  .tail .glow { stroke: #d7192b; opacity: 0.4; }
+  .head path { stroke: #fff; }
+  .head .glow { opacity: 0.16; }
+  @keyframes drive {
+    from { stroke-dashoffset: calc(var(--len) * 1px); }
+    to { stroke-dashoffset: -1000px; }
+  }
+
+  /* 5. Scrolling away: the road moves toward the viewer and fades */
+  @supports (animation-timeline: view()) {
+    .road-scroll {
+      animation: road-out linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 90%;
+    }
+    @keyframes road-out { to { transform: scale(1.14) translateY(-4%); opacity: 0.15; } }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .draw { stroke-dashoffset: 0; animation: none; }
+    .centre { opacity: 0.5; animation: none; }
+    .ambient { opacity: 0.06; animation: none; }
+    .flag rect { opacity: 1; animation: none; }
+    .trail path { animation: none; stroke-dashoffset: -380px; }
+    .trail:nth-child(n + 8) { display: none; }
+    .road-scroll { animation: none; }
+    .road-tilt { transform: none; }
+  }
+</style>

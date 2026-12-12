@@ -1,0 +1,33 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const {
+  title = 'رایموند | واردات و فروش خودروهای خارجی در مناطق آزاد',
+  description = 'رایموند؛ واردات و فروش خودروهای خارجی در مناطق آزاد کشور. از انتخاب و استعلام تا ترخیص و تحویل، کنار شما هستیم.',
+} = Astro.props;
+---
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0A0A0B" />
+    <meta name="color-scheme" content="dark" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content="fa_IR" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/peyda-300.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/peyda-700.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/peyda-400.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

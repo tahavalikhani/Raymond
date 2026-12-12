@@ -12,14 +12,14 @@ To a Persian ear it also echoes رای (judgement) + مند (one who has it).
 
 ## Logo directions
 
-**Shortlist: A and D.** B and C are out. Files are in `logo/shortlist-red-black/`, and the side-by-side comparison is `palette-sheets/raymond-logo-A-vs-D.png`.
+**Chosen: D + C.** The Racing Line R (D) is the mark; the kashida wordmark رایمــــوند (C) is the same logo without the mark, for places where the name should stand alone. A and B are out. Red & Black palette, Jost + Peyda. Earlier shortlist files are in `logo/shortlist-red-black/`.
 
 | | Direction | Idea | Fonts |
 |---|---|---|---|
-| A | Signature | A Roman R whose stem is drawn like the Persian letter ر, as if with a reed pen | Bodoni Moda + Doran |
 | D | Racing Line | The R drawn as one continuous road with lane markings and a start line | Jost + Peyda |
+| C | Road | The name رایمــــوند with a long kashida, like a stretch of road; RAYMOND tracked below | Peyda Light + Jost |
+| ~~A~~ | ~~Signature~~ | Dropped | |
 | ~~B~~ | ~~Seal~~ | Dropped | |
-| ~~C~~ | ~~Road~~ | Dropped | |
 
 ## Color palettes (not chosen yet)
 

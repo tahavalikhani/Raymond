@@ -1,0 +1,155 @@
+---
+import Logo from './Logo.astro';
+
+const links = [
+  { href: '#cars', label: 'خودروها' },
+  { href: '#about', label: 'درباره ما' },
+  { href: '#process', label: 'روند کار' },
+  { href: '#contact', label: 'تماس' },
+];
+---
+<header class="site-header" data-header>
+  <div class="bar wrap">
+    <a class="brand" href="#top" aria-label="رایموند، صفحه‌ی اصلی">
+      <Logo class="brand-mark" />
+      <span>رایموند</span>
+    </a>
+
+    <nav class="desk-nav" aria-label="منوی اصلی">
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
+
+    <a class="desk-cta" href="#contact">مشاوره خرید</a>
+
+    <button class="menu-btn" type="button" aria-label="باز کردن منو" aria-haspopup="dialog" data-menu-open>
+      <span></span>
+    </button>
+  </div>
+</header>
+
+<dialog class="menu" aria-label="منو" data-menu>
+  <div class="menu-top wrap">
+    <span class="brand"><Logo class="brand-mark" /><span>رایموند</span></span>
+    <button class="menu-close" type="button" aria-label="بستن منو" data-menu-close><span></span></button>
+  </div>
+  <nav class="menu-links wrap" aria-label="منوی موبایل">
+    {links.map((l, i) => <a href={l.href} style={`--i:${i}`} data-menu-link>{l.label}</a>)}
+  </nav>
+  <div class="menu-foot wrap">
+    <a class="menu-cta" href="#contact" data-menu-link>مشاوره خرید</a>
+  </div>
+</dialog>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const menu = document.querySelector<HTMLDialogElement>('[data-menu]');
+
+  // Header gets a solid background once the page has scrolled.
+  const onScroll = () => header?.classList.toggle('is-solid', scrollY > 24);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  document.querySelector('[data-menu-open]')?.addEventListener('click', () => menu?.showModal());
+  document.querySelector('[data-menu-close]')?.addEventListener('click', () => menu?.close());
+  menu?.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', () => menu.close()));
+</script>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    padding-top: env(safe-area-inset-top);
+    transition: background-color 0.4s, border-color 0.4s, backdrop-filter 0.4s;
+    border-bottom: 1px solid transparent;
+    animation: drop 0.9s var(--ease-out-quart) 0.15s both;
+  }
+  @keyframes drop { from { opacity: 0; transform: translateY(-100%); } }
+  .site-header.is-solid {
+    background: rgb(10 10 11 / 0.78);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    border-bottom-color: rgb(255 255 255 / 0.07);
+  }
+  .bar { height: 4.25rem; display: flex; align-items: center; gap: 2.5rem; }
+
+  .brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 600; font-size: 1.2rem; color: #fff; }
+  .brand :global(.brand-mark) { height: 1.7rem; width: auto; }
+
+  .desk-nav { display: none; }
+  .desk-cta { display: none; }
+
+  .menu-btn, .menu-close {
+    margin-inline-start: auto;
+    width: 2.75rem;
+    height: 2.75rem;
+    display: grid;
+    place-items: center;
+    margin-inline-end: -0.5rem;
+    color: #fff;
+  }
+  .menu-btn span { width: 1.4rem; height: 1.5px; background: currentColor; box-shadow: 0 0.45rem 0 currentColor; transform: translateY(-0.22rem); }
+  .menu-close span { position: relative; width: 1.4rem; height: 1.4rem; }
+  .menu-close span::before, .menu-close span::after {
+    content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1.5px; background: currentColor;
+  }
+  .menu-close span::before { transform: rotate(45deg); }
+  .menu-close span::after { transform: rotate(-45deg); }
+
+  @media (min-width: 64rem) {
+    .bar { height: 5rem; }
+    .desk-nav { display: flex; gap: 2.25rem; font-size: 0.95rem; }
+    .desk-nav a { position: relative; color: rgb(255 255 255 / 0.75); transition: color 0.25s; padding-block: 0.5rem; }
+    .desk-nav a::after {
+      content: ''; position: absolute; inset: auto 0 0.1rem; height: 1.5px; background: var(--color-race);
+      transform: scaleX(0); transform-origin: right; transition: transform 0.4s var(--ease-out-quart);
+    }
+    .desk-nav a:hover { color: #fff; }
+    .desk-nav a:hover::after { transform: scaleX(1); }
+    .desk-cta {
+      display: inline-flex; margin-inline-start: auto; align-items: center; height: 2.6rem; padding-inline: 1.3rem;
+      border: 1px solid rgb(255 255 255 / 0.5); border-radius: 999px; font-size: 0.9rem; transition: background-color 0.3s, color 0.3s;
+    }
+    .desk-cta:hover { background: #fff; color: var(--color-ink); }
+    .menu-btn { display: none; }
+  }
+
+  /* ---------- Mobile menu: full screen ---------- */
+  .menu {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    border: 0;
+    background: var(--color-ink);
+    color: #fff;
+    flex-direction: column;
+  }
+  .menu[open] { display: flex; animation: menu-in 0.45s var(--ease-out-quart); }
+  @keyframes menu-in { from { opacity: 0; } }
+  .menu::backdrop { background: var(--color-ink); }
+  .menu-top { height: 4.25rem; display: flex; align-items: center; }
+  .menu-links { display: flex; flex-direction: column; gap: 0.25rem; margin-top: 2rem; }
+  .menu-links a {
+    font-size: clamp(2rem, 9vw, 2.75rem);
+    font-weight: 300;
+    padding-block: 0.6rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  }
+  .menu[open] .menu-links a { animation: item-in 0.6s var(--ease-out-quart) both; animation-delay: calc(0.08s + var(--i) * 0.06s); }
+  @keyframes item-in { from { opacity: 0; transform: translateX(-1.5rem); } }
+  .menu-foot { margin-top: auto; padding-block: 1.5rem; }
+  .menu-cta {
+    display: flex; align-items: center; justify-content: center; height: 3.5rem; border-radius: 999px;
+    background: var(--color-race); font-weight: 600;
+  }
+  :global(html:has(dialog[open])) { overflow: hidden; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header, .menu[open], .menu[open] .menu-links a { animation: none; }
+  }
+</style>

@@ -1,0 +1,19 @@
+---
+import { TRACK, MARK_TRANSFORM, startLine } from '../lib/mark';
+
+interface Props {
+  /** Colour of the road (the R). */
+  track?: string;
+  /** Colour behind the mark: used for the lane dashes and the start line. */
+  ground?: string;
+  class?: string;
+}
+const { track = '#D7192B', ground = '#0A0A0B', class: cls } = Astro.props;
+---
+<svg class={cls} viewBox="10 0 205 210" aria-hidden="true" focusable="false">
+  <g transform={MARK_TRANSFORM}>
+    <path d={TRACK} fill="none" stroke={track} stroke-width="17" stroke-linecap="round" stroke-linejoin="round" />
+    <path d={TRACK} fill="none" stroke={ground} stroke-width="2" stroke-dasharray="9 9" />
+    {startLine(track, ground).map((c) => <rect x={c.x} y={c.y} width="6" height="6" fill={c.fill} />)}
+  </g>
+</svg>
