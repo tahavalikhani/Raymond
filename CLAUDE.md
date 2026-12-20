@@ -14,8 +14,10 @@ Showcase site for Raymond, a business that imports and sells foreign cars throug
 - Node ≥ 22.12.
 - `npm run dev` → local dev server · `npm run build` → `dist/` · `npm run check` → type check
 - `npm run build:preview` → `preview/` with relative paths (used for the claude.ai artifact preview).
-  It sets `PUBLIC_PREVIEW=1`, which adds preview-only pages (`/hero/b|c|d/`, hero options) and the options switcher.
+  It sets `PUBLIC_PREVIEW=1`, which adds preview-only pages (`/hero/a|c|d/`, the hero options that were not chosen; the chosen hero ب is on the home page) and the options switcher.
   Built scripts go in `assets/` because the artifact host reserves names starting with `_`.
+- `npm run build:live` → `live/`, the same relative-path site without preview extras and with `noindex`.
+  `.github/workflows/deploy.yml` publishes it to GitHub Pages (https://tahavalikhani.github.io/raymond/) on every push to main.
 
 ## Design rules
 - Persian first: `<html lang="fa" dir="rtl">`. Use logical CSS (`margin-inline-start`, `start/end`), not left/right,

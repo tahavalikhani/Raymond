@@ -1,5 +1,6 @@
 ---
 // "Showroom": one car at a time under a spotlight. Swipe on phones; names to pick from on desktop.
+// The swipe is handled here (not by scroll-snap) so that every swipe moves exactly one car, on every phone.
 import CarArt from './CarArt.astro';
 import { cars, carUrl } from '../data/cars';
 
@@ -12,8 +13,9 @@ const fa = (n: number) => n.toLocaleString('fa-IR');
   </div>
 
   <div class="reel" data-reveal style="--delay:120ms" tabindex="0" aria-label="خودروها؛ برای دیدن بقیه ورق بزنید" data-reel>
+    <div class="rail" data-rail>
     {cars.map((c, i) => (
-      <article class:list={['slide', { 'is-current': i === 0 }]} aria-label={`${fa(i + 1)} از ${fa(cars.length)}: ${c.nameFa}`}>
+      <article class:list={['slide', { 'is-current': i === 0 }]} inert={i !== 0} aria-label={`${fa(i + 1)} از ${fa(cars.length)}: ${c.nameFa}`}>
         <div class="slide-inner wrap">
           <div class="stage" style={`view-transition-name: car-${c.slug}`}>
             <CarArt shape={c.shape} class="art" shadow={0.7} />
@@ -28,6 +30,7 @@ const fa = (n: number) => n.toLocaleString('fa-IR');
         </div>
       </article>
     ))}
+    </div>
   </div>
 
   <div class="wrap controls">
@@ -51,34 +54,97 @@ const fa = (n: number) => n.toLocaleString('fa-IR');
 
 <script>
   const reel = document.querySelector<HTMLElement>('[data-reel]');
-  if (reel) {
-    const slides = [...reel.querySelectorAll<HTMLElement>('.slide')];
+  const rail = document.querySelector<HTMLElement>('[data-rail]');
+  if (reel && rail) {
+    const slides = [...rail.querySelectorAll<HTMLElement>('.slide')];
     const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-tab]')];
     const count = document.querySelector('[data-count]');
     const prev = document.querySelector<HTMLButtonElement>('[data-prev]');
     const next = document.querySelector<HTMLButtonElement>('[data-next]');
+    const last = slides.length - 1;
     let current = 0;
 
+    // The rail moves by whole slides. The page is right-to-left, so the next car waits on the left
+    // and the rail moves right (positive x) to bring it in.
+    const place = (dx = 0) => rail.style.setProperty('transform', `translateX(calc(${current * 100}% + ${dx}px))`);
     const go = (i: number) => {
-      const k = Math.max(0, Math.min(slides.length - 1, i));
-      // Scroll the reel only, never the page. In RTL, scrollLeft runs from 0 to negative.
-      reel.scrollTo({ left: -k * reel.clientWidth, behavior: 'smooth' });
+      current = Math.max(0, Math.min(last, i));
+      rail.classList.remove('is-dragging');
+      place();
+      slides.forEach((s, k) => {
+        s.classList.toggle('is-current', k === current);
+        s.inert = k !== current; // nothing off screen can take focus or scroll the reel
+      });
+      if (count) count.textContent = (current + 1).toLocaleString('fa-IR');
+      tabs.forEach((t, k) => (k === current ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')));
+      if (prev) prev.disabled = current === 0;
+      if (next) next.disabled = current === last;
     };
-    const update = () => {
-      const i = Math.round(Math.abs(reel.scrollLeft) / reel.clientWidth);
-      if (i === current) return;
-      current = i;
-      slides.forEach((s, k) => s.classList.toggle('is-current', k === i));
-      if (count) count.textContent = (i + 1).toLocaleString('fa-IR');
-      tabs.forEach((t, k) => (k === i ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')));
-      if (prev) prev.disabled = i === 0;
-      if (next) next.disabled = i === slides.length - 1;
+
+    // ---------- Swipe (touch, pen and mouse drag) ----------
+    let startX = 0, startY = 0, dx = 0, id = -1, dragging = false, moved = false;
+    let lastX = 0, lastT = 0, speed = 0; // recent sideways speed, px per ms
+    reel.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || id !== -1) return;
+      id = e.pointerId; startX = lastX = e.clientX; startY = e.clientY; lastT = performance.now();
+      dx = 0; speed = 0; dragging = false; moved = false;
+    });
+    reel.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== id) return;
+      const x = e.clientX - startX, y = e.clientY - startY;
+      const now = performance.now();
+      if (now > lastT) speed = 0.6 * speed + 0.4 * ((e.clientX - lastX) / (now - lastT));
+      lastX = e.clientX; lastT = now;
+      if (!dragging) {
+        if (Math.abs(x) < 8 || Math.abs(x) < Math.abs(y)) return; // not a sideways swipe (yet)
+        dragging = moved = true;
+        rail.classList.add('is-dragging');
+        reel.setPointerCapture(id);
+      }
+      // resist at the two ends
+      const atEnd = (current === 0 && x < 0) || (current === last && x > 0);
+      dx = atEnd ? x * 0.3 : x;
+      place(dx);
+    });
+    const release = (e: PointerEvent) => {
+      if (e.pointerId !== id) return;
+      id = -1;
+      if (!dragging) return;
+      dragging = false;
+      // far enough, or a quick flick in the same direction as the drag
+      const far = Math.abs(dx) > reel.clientWidth * 0.18;
+      const flick = Math.abs(dx) > 20 && Math.abs(speed) > 0.2 && Math.sign(speed) === Math.sign(dx);
+      go(far || flick ? current + Math.sign(dx) : current);
     };
-    if (prev) prev.disabled = true;
-    reel.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+    reel.addEventListener('pointerup', release);
+    reel.addEventListener('pointercancel', release);
+    // a swipe that ends on the details button is not a tap on it
+    reel.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    reel.addEventListener('dragstart', (e) => e.preventDefault());
+
+    // ---------- Trackpad sideways swipe ----------
+    let wheelSum = 0, wheelLock = 0;
+    reel.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // vertical: let the page scroll
+      e.preventDefault();
+      if (performance.now() < wheelLock) return;
+      wheelSum += e.deltaX;
+      if (Math.abs(wheelSum) > 40) {
+        go(current + (wheelSum < 0 ? 1 : -1));
+        wheelSum = 0; wheelLock = performance.now() + 700;
+      }
+    }, { passive: false });
+
+    // ---------- Keyboard, arrows and names ----------
+    reel.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(current + 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(current - 1); }
+    });
     prev?.addEventListener('click', () => go(current - 1));
     next?.addEventListener('click', () => go(current + 1));
     tabs.forEach((t, k) => t.addEventListener('click', () => go(k)));
+    reel.addEventListener('scroll', () => { reel.scrollLeft = 0; }); // the reel itself never scrolls
+    go(0);
   }
 </script>
 
@@ -99,18 +165,22 @@ const fa = (n: number) => n.toLocaleString('fa-IR');
   .all:hover { color: #fff; }
   .all:hover svg { transform: translateX(-4px); }
 
-  /* ---------- The reel: one car per screen width, native swipe ---------- */
+  /* ---------- The reel: one car per screen width. Sideways swipes move the rail; up and down stays the page's ---------- */
   .reel {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
+    overflow: hidden;
+    touch-action: pan-y pinch-zoom;
     overscroll-behavior-x: contain;
     margin-top: clamp(1.5rem, 4vw, 3rem);
     outline-offset: -2px;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
   }
-  .reel::-webkit-scrollbar { display: none; }
-  .slide { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+  .reel:active { cursor: grabbing; }
+  .rail { display: flex; transition: transform 0.75s var(--ease-out-expo); will-change: transform; }
+  .rail:global(.is-dragging) { transition: none; }
+  .slide { flex: 0 0 100%; min-width: 0; }
+  .slide :global(a), .slide :global(svg) { -webkit-user-drag: none; }
   .slide-inner { display: flex; flex-direction: column; align-items: center; text-align: center; }
 
   .stage {
@@ -193,7 +263,7 @@ const fa = (n: number) => n.toLocaleString('fa-IR');
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .reel { scroll-behavior: auto; }
+    .rail { transition: none; }
     .slide:not(.is-current) .stage :global(.art), .slide:not(.is-current) .info > * { transform: none; opacity: 1; filter: none; }
   }
 </style>

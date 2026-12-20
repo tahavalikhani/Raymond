@@ -1,13 +1,19 @@
 ---
-// How buying works, step by step. SAMPLE steps: the owner will send the real process.
+// How buying works: ordering a car Raymond does not have yet, written from the owner's notes.
 import { DELIVERY } from '../data/cars';
 
 const steps = [
-  { title: 'مشاوره و انتخاب', text: 'نیاز و بودجه‌ی شما را می‌شنویم و خودروهای مناسب را پیشنهاد می‌دهیم.' },
-  { title: 'قرارداد', text: 'قیمت نهایی، هزینه‌ها و زمان تحویل در یک قرارداد روشن نوشته می‌شود.' },
-  { title: 'خرید و حمل', text: 'خودرو پس از بررسی فنی خریداری می‌شود و با بیمه به ایران می‌رسد.' },
-  { title: 'ترخیص و پلاک', text: 'ترخیص، شماره‌گذاری و مدارک خودرو را ما پیگیری می‌کنیم.' },
-  { title: 'تحویل', text: `خودرو را با مدارک کامل در ${DELIVERY} تحویل می‌گیرید.` },
+  { title: 'ثبت سفارش', text: 'مدل، سال و مشخصات خودروی دلخواهتان را به ما بگویید.' },
+  { title: 'پیدا کردن و کارشناسی', text: 'خودرو را پیدا و کارشناسی می‌کنیم و گزارش کاملش را برایتان می‌فرستیم.' },
+  { title: 'خرید', text: 'با تأیید شما، خودرو را از امارات، عمان یا دیگر کشورهای حاشیه‌ی خلیج فارس می‌خریم.' },
+  { title: 'حمل و ترخیص', text: `خودرو به ایران می‌رسد و برای منطقه‌ی آزاد ${DELIVERY} ترخیص می‌شود.` },
+  { title: 'پلاک و تحویل', text: 'کارهای گمرک و پلاک با ماست. سند و قبض انبار به نام شما صادر می‌شود و کلید را تحویل می‌گیرید.' },
+];
+
+const facts = [
+  { label: 'زمان تحویل', value: '۳۰ تا ۴۵ روز', text: 'از تأیید شما تا تحویل خودرو.' },
+  { label: 'خودروهای موجود', value: 'انتقال فوری', text: 'برگ سبز دارند و همان روز با وکالت به نام شما می‌شوند.' },
+  { label: 'خرید پشت فنس', value: 'هزینه‌ی کمتر', text: 'خودرو را پیش از ترخیص می‌خرید و ترخیص و پلاک با خودتان است.' },
 ];
 ---
 <section id="process" class="process" aria-labelledby="process-title">
@@ -29,7 +35,15 @@ const steps = [
     </ol>
     </div>
 
-    <p class="sample-note">مراحل نمونه هستند؛ متن نهایی را شما می‌فرستید.</p>
+    <dl class="facts" data-stagger>
+      {facts.map((f) => (
+        <div>
+          <dt>{f.label}</dt>
+          <dd class="value">{f.value}</dd>
+          <dd>{f.text}</dd>
+        </div>
+      ))}
+    </dl>
   </div>
 </section>
 
@@ -83,7 +97,13 @@ const steps = [
   .num { display: block; font-family: var(--font-en); font-weight: 300; font-size: 0.95rem; color: var(--color-race); text-align: start; }
   h3 { margin-top: 0.35rem; font-weight: 600; font-size: 1.3rem; }
   li p { margin-top: 0.4rem; color: var(--color-mist); line-height: 1.95; font-size: 0.98rem; max-width: 26em; }
-  .sample-note { margin-top: 2.5rem; }
+
+  /* ---------- Good to know: delivery time and the two other ways to buy ---------- */
+  .facts { margin-top: clamp(3rem, 7vw, 5rem); display: grid; border-top: 1px solid #2c2e33; }
+  .facts > div { padding-block: 1.4rem; border-bottom: 1px solid #2c2e33; }
+  dt { font-size: 0.85rem; color: var(--color-race); }
+  .facts .value { margin-top: 0.3rem; font-weight: 600; font-size: 1.35rem; }
+  .facts dd:last-child { margin-top: 0.3rem; color: var(--color-mist); line-height: 1.9; font-size: 0.95rem; }
 
   /* ---------- Desktop: the road runs across ---------- */
   @media (min-width: 64rem) {
@@ -92,6 +112,9 @@ const steps = [
     .fill { transform-origin: right; }
     .dot { top: -2.75rem; inset-inline-start: 0; margin-top: -0.02rem; }
     li p { font-size: 0.95rem; }
+    .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid #2c2e33; }
+    .facts > div { border-bottom: 0; padding: 1.75rem 0 2rem; padding-inline-end: 2rem; }
+    .facts > div + div { border-inline-start: 1px solid #2c2e33; padding-inline-start: 2rem; }
   }
 
   /* the red line fills with scrolling and each dot lights up as the line reaches it */

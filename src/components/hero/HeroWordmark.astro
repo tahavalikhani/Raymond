@@ -1,16 +1,17 @@
 ---
 // Hero option ب: the name itself. The kashida of رایمــــوند stretches open like a road,
-// and a red tail light runs along it.
-import { DELIVERY } from '../../data/cars';
+// and now and then a small red car whooshes along it.
+import { BODY, GLASS, WHEELS, WHEEL_Y, HEAD, TAIL } from '../../lib/gt';
+import { HERO_SUB } from '../../data/copy';
 ---
 <section id="top" class="hero" data-hero>
   <div class="light" aria-hidden="true"></div>
   <div class="inner wrap">
-    <p class="mark" aria-hidden="true">رایمـ<span class="k">ــــــ<i class="run"></i></span>ـوند</p>
+    <p class="mark" aria-hidden="true">رایمـ<span class="k"><i class="rail"><i class="rider"><svg class="car" viewBox="30 80 940 212"><path d={BODY} fill="currentColor" /><path d={GLASS} fill="#0A0A0B" opacity="0.6" />{WHEELS.map((x) => <g><circle cx={x} cy={WHEEL_Y} r="56" fill="#141517" /><circle cx={x} cy={WHEEL_Y} r="24" fill="#b9bbc1" /></g>)}<path d={HEAD} stroke="#F4F3F0" stroke-width="14" stroke-linecap="round" /><path d={TAIL} stroke="#ff8a95" stroke-width="16" stroke-linecap="round" /></svg><i class="trail"></i></i></i>ــــــ</span>ـوند</p>
     <p class="latin" lang="en" dir="ltr" aria-hidden="true">RAYMOND</p>
 
     <h1>واردات و فروش <b>خودروهای منطقه&nbsp;آزاد</b></h1>
-    <p class="sub">خودروهای خارجی را از بازارهای معتبر جهان وارد می‌کنیم و با مدارک کامل در {DELIVERY} به شما تحویل می‌دهیم.</p>
+    <p class="sub">{HERO_SUB}</p>
     <div class="ctas">
       <a class="btn btn-red btn-sheen" href="#cars">دیدن خودروها</a>
       <a class="btn btn-ghost" href="#contact">تماس با ما</a>
@@ -51,18 +52,36 @@ import { DELIVERY } from '../../data/cars';
     vertical-align: bottom;
     animation: stretch 1.9s var(--ease-in-out-quart) 0.7s both;
   }
-  /* a red light running along the road */
-  .run {
-    position: absolute;
-    top: 0.83em;
-    height: 0.07em;
-    inset-inline-end: 0;
-    width: 0.34em;
-    border-radius: 1em;
-    background: linear-gradient(90deg, rgb(255 51 71 / 0), #ff3347 70%, #ff6b78);
-    box-shadow: 0 0 0.12em rgb(255 51 71 / 0.9);
+  /* A zero-size anchor sitting on top of the kashida stroke. vertical-align is measured from the
+     baseline, and the stroke of Peyda's tatweel runs from the baseline to 0.065em, so this stays
+     on the line in every browser, whatever line-height or font metrics it uses. */
+  .rail {
+    position: relative;
+    display: inline-block;
+    width: 0;
+    height: 0;
+    vertical-align: 0.055em;
+  }
+  /* the car fades in next to م, whooshes leftwards along the kashida and fades out before و */
+  .rider {
+    position: absolute; left: 0; bottom: 0;
+    display: block; width: 0.56em; height: 0.13em;
     opacity: 0;
-    animation: run 3.6s var(--ease-in-out-quart) 2.6s infinite;
+    animation: whoosh 8s cubic-bezier(0.45, 0, 0.35, 1) 2.7s infinite, whoosh-fade 8s linear 2.7s infinite;
+  }
+  .car { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; color: var(--color-race); }
+  /* the speed streak behind it */
+  .trail {
+    position: absolute;
+    bottom: 0.035em;
+    left: 0.56em;
+    width: 0.6em;
+    height: 0.018em;
+    border-radius: 1em;
+    background: linear-gradient(90deg, rgb(215 25 43 / 0.7), transparent);
+    transform-origin: left;
+    opacity: 0;
+    animation: whoosh-trail 8s ease 2.7s infinite;
   }
   .latin {
     margin-top: -0.2rem;
@@ -86,12 +105,20 @@ import { DELIVERY } from '../../data/cars';
 
   @keyframes write { from { clip-path: inset(0 0 0 100%); opacity: 0.4; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
   @keyframes stretch { from { width: 0; } }
-  @keyframes run {
-    0% { transform: translateX(0); opacity: 0; }
-    8% { opacity: 1; }
-    52% { opacity: 1; }
-    60% { transform: translateX(calc(-1.13em + 0.34em)); opacity: 0; }
-    100% { transform: translateX(calc(-1.13em + 0.34em)); opacity: 0; }
+  /* the car is 0.56em long on a 1.13em kashida; it starts and ends a little past each end, faded out */
+  @keyframes whoosh {
+    0% { transform: translateX(-0.3em); }
+    17%, 100% { transform: translateX(-1.55em); }
+  }
+  @keyframes whoosh-fade {
+    0% { opacity: 0; }
+    5%, 11% { opacity: 1; }
+    17%, 100% { opacity: 0; }
+  }
+  @keyframes whoosh-trail {
+    0%, 2% { transform: scaleX(0.2); opacity: 0; }
+    7% { transform: scaleX(1); opacity: 1; }
+    15%, 100% { transform: scaleX(0.3); opacity: 0; }
   }
   @keyframes rise { from { opacity: 0; transform: translateY(1rem); filter: blur(6px); } }
   @keyframes fade { from { opacity: 0; } }
@@ -102,6 +129,8 @@ import { DELIVERY } from '../../data/cars';
   }
   @media (prefers-reduced-motion: reduce) {
     .light, .mark, .k, .latin, h1, .sub, .ctas { animation: none; }
-    .run { display: none; }
+    /* no motion: the car stays parked in the middle of the kashida */
+    .rider { animation: none; opacity: 1; transform: translateX(-0.85em); }
+    .trail { display: none; }
   }
 </style>

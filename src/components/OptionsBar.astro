@@ -1,10 +1,11 @@
 ---
 // PREVIEW ONLY: switch between the hero options. Not part of the real site.
+// ب is the chosen hero and lives on the home page; the others are kept for later.
 interface Props { current: 'a' | 'b' | 'c' | 'd' }
 const { current } = Astro.props;
 const opts = [
-  { id: 'a', label: 'الف', href: '/' },
-  { id: 'b', label: 'ب', href: '/hero/b/' },
+  { id: 'a', label: 'الف', href: '/hero/a/' },
+  { id: 'b', label: 'ب', href: '/' },
   { id: 'c', label: 'ج', href: '/hero/c/' },
   { id: 'd', label: 'د', href: '/hero/d/' },
 ];

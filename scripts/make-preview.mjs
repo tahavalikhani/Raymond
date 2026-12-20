@@ -1,10 +1,13 @@
 // Copies the static build into preview/ with relative paths, so the site can be
 // opened from any folder (or hosted as a claude.ai artifact preview).
+// With --live it writes live/ instead, for the temporary public link on GitHub Pages
+// (served from a sub-folder, /raymond/, which is why the paths must be relative).
 import { cpSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, extname, relative, sep } from 'node:path';
 
+const live = process.argv.includes('--live');
 const src = 'dist';
-const out = 'preview';
+const out = live ? 'live' : 'preview';
 rmSync(out, { recursive: true, force: true });
 cpSync(src, out, { recursive: true });
 
@@ -26,10 +29,14 @@ for (const file of walk(out)) {
     const target = path === '' || path.endsWith('/') ? `${path}index.html` : path;
     return `${attr}${q}${up}${target}${hash ? '#' + hash : ''}`;
   });
-  if (ext === '.html' && !s.includes('claude:search')) {
+  if (ext === '.html' && live && !s.includes('name="robots"')) {
+    // Sample content for now: keep the temporary link out of search engines until launch.
+    s = s.replace('</title>', '</title><meta name="robots" content="noindex">');
+  }
+  if (ext === '.html' && !live && !s.includes('claude:search')) {
     // Description for the claude.ai artifact gallery (preview only, not the live site).
-    s = s.replace('</title>', '</title><meta name="claude:search" content="Website preview for Raymond, a dealer of imported free-zone cars. A dark, Persian right-to-left site: a hero with a sports car lit only along its roofline in a dark showroom, a car showroom, about, process steps, contact, an all-cars page and a specifications page for each car, plus four hero options to compare. Car dealership website.">');
+    s = s.replace('</title>', '</title><meta name="claude:search" content="Website preview for Raymond, a dealer of imported free-zone cars. A dark, Persian right-to-left site: a hero with the name رایمــــوند whose stretched kashida opens like a road, with a small car passing along it, a car showroom, about, process steps, contact, an all-cars page and a specifications page for each car, plus the other hero options kept for later. Car dealership website.">');
   }
   writeFileSync(file, s);
 }
-console.log('preview/ ready');
+console.log(`${out}/ ready`);

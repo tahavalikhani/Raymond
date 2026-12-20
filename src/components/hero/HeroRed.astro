@@ -1,7 +1,7 @@
 ---
 // Hero option ج: a red poster. A black grand-tourer drives in from the right and stops.
-import { DELIVERY } from '../../data/cars';
 import { BODY, GLASS, ROOF, WHEELS, WHEEL_Y, HEAD, TAIL } from '../../lib/gt';
+import { HERO_SUB } from '../../data/copy';
 const spokes = [0, 72, 144, 216, 288].map((a) => {
   const r = (a * Math.PI) / 180;
   return `M ${(Math.cos(r) * 8).toFixed(1)} ${(Math.sin(r) * 8).toFixed(1)} L ${(Math.cos(r) * 36).toFixed(1)} ${(Math.sin(r) * 36).toFixed(1)}`;
@@ -12,7 +12,7 @@ const spokes = [0, 72, 144, 216, 288].map((a) => {
   <div class="inner wrap">
     <div class="copy">
       <h1><span class="l1">واردات و فروش</span> <span class="l2">خودروهای منطقه&nbsp;آزاد</span></h1>
-      <p class="sub">خودروهای خارجی را از بازارهای معتبر جهان وارد می‌کنیم و با مدارک کامل در {DELIVERY} به شما تحویل می‌دهیم.</p>
+      <p class="sub">{HERO_SUB}</p>
       <div class="ctas">
         <a class="btn btn-ink btn-sheen" href="#cars">دیدن خودروها</a>
         <a class="btn btn-ghost" href="#contact">تماس با ما</a>

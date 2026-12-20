@@ -8,7 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "build:preview": "PUBLIC_PREVIEW=1 astro build && node scripts/make-preview.mjs"
+    "build:preview": "PUBLIC_PREVIEW=1 astro build && node scripts/make-preview.mjs",
+    "build:live": "astro build && node scripts/make-preview.mjs --live"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

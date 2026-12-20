@@ -1,9 +1,10 @@
 ---
-// PREVIEW ONLY: the home page with each hero option, for the owner to compare.
+// PREVIEW ONLY: the home page with each hero option that was not chosen (ب is on the home page).
+// Kept so the owner can compare them later.
 // Built only when PUBLIC_PREVIEW is set (npm run build:preview).
 import Base from '../../layouts/Base.astro';
 import Header from '../../components/Header.astro';
-import HeroWordmark from '../../components/hero/HeroWordmark.astro';
+import HeroCarDark from '../../components/Hero.astro';
 import HeroRed from '../../components/hero/HeroRed.astro';
 import HeroShowcase from '../../components/hero/HeroShowcase.astro';
 import Cars from '../../components/Cars.astro';
@@ -15,15 +16,15 @@ import OptionsBar from '../../components/OptionsBar.astro';
 
 export function getStaticPaths() {
   if (!import.meta.env.PUBLIC_PREVIEW) return [];
-  return (['b', 'c', 'd'] as const).map((id) => ({ params: { id } }));
+  return (['a', 'c', 'd'] as const).map((id) => ({ params: { id } }));
 }
-const { id } = Astro.params as { id: 'b' | 'c' | 'd' };
+const { id } = Astro.params as { id: 'a' | 'c' | 'd' };
 ---
 <Base>
   <meta name="robots" content="noindex" slot="head" />
   <Header />
   <main>
-    {id === 'b' && <HeroWordmark />}
+    {id === 'a' && <HeroCarDark />}
     {id === 'c' && <HeroRed />}
     {id === 'd' && <HeroShowcase />}
     <Cars />

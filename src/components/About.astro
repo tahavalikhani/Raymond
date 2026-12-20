@@ -1,11 +1,11 @@
 ---
-// About Raymond. Light "paper" section. Sample text until the owner sends the real story.
+// About Raymond. Light "paper" section. The lead is from the owner's notes; the three values are still sample text.
 import { DELIVERY } from '../data/cars';
 
 const values = [
-  { title: 'شفافیت', text: 'قیمت، هزینه‌ها و مدارک هر خودرو را پیش از خرید، کامل و روشن می‌بینید.' },
-  { title: 'اصالت', text: 'هر خودرو پیش از خرید بررسی فنی می‌شود و سوابقش استعلام می‌شود.' },
-  { title: 'همراهی', text: 'از اولین تماس تا تحویل کلید، یک کارشناس همراه شماست.' },
+  { title: 'شفافیت', text: 'قیمت، هزینه‌ها و مدارک هر خودرو را از همان اول، کامل و روشن به شما می‌گوییم.' },
+  { title: 'اصالت', text: 'هر خودرو را پیش از خرید کارشناسی می‌کنیم و گزارشش را برایتان می‌فرستیم.' },
+  { title: 'همراهی', text: 'از اولین تماس تا روزی که کلید را تحویل می‌گیرید، کنارتان هستیم.' },
 ];
 ---
 <section id="about" class="about on-paper" aria-labelledby="about-title">
@@ -17,8 +17,9 @@ const values = [
         خودروی خارجی را <b>ساده، شفاف و&nbsp;مطمئن</b> به دست شما می‌رسانیم.
       </h2>
       <p class="lead" data-reveal style="--delay:200ms">
-        رایموند خودروهای خارجی را از بازارهای معتبر جهان انتخاب، بررسی و وارد می‌کند. از انتخاب خودرو تا ترخیص،
-        پلاک و تحویل در {DELIVERY}، کارها را خودمان انجام می‌دهیم و در هر مرحله شما را در جریان می‌گذاریم.
+        رایموند شرکتی ثبت‌شده با مجوز واردات خودروست. این روزها خودروی خارجی را فقط از راه شرکت‌های مجاز می‌شود وارد کرد
+        و ما این راه را برایتان ساده کرده‌ایم: خودروی دلخواهتان را پیدا می‌کنیم، می‌خریم و تا پلاک و تحویل در {DELIVERY}،
+        همه‌ی کارها را خودمان انجام می‌دهیم.
       </p>
     </div>
 
@@ -32,7 +33,7 @@ const values = [
       ))}
     </ol>
 
-    <p class="sample-note">متن این بخش نمونه است.</p>
+    <p class="sample-note">سه ویژگی بالا نمونه هستند.</p>
   </div>
 
   <div data-reveal="wipe" aria-hidden="true"><p class="wordmark">رایمــــــوند</p></div>

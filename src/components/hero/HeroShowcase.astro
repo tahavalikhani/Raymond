@@ -2,7 +2,8 @@
 // Hero option د: the cars themselves. The imported cars change on their own, each with its
 // model name huge behind it. With real photos this becomes a photo showcase.
 import CarSolid from './CarSolid.astro';
-import { cars, carUrl, DELIVERY } from '../../data/cars';
+import { cars, carUrl } from '../../data/cars';
+import { HERO_SUB } from '../../data/copy';
 
 const short: Record<string, string> = {
   'porsche-911-carrera-s': '911',
@@ -18,7 +19,7 @@ const fa2 = (n: number) => n.toLocaleString('fa-IR', { minimumIntegerDigits: 2 }
   <div class="inner wrap">
     <div class="copy">
       <h1><span class="l1">واردات و فروش</span> <span class="l2">خودروهای منطقه&nbsp;آزاد</span></h1>
-      <p class="sub">خودروهای خارجی را از بازارهای معتبر جهان وارد می‌کنیم و با مدارک کامل در {DELIVERY} به شما تحویل می‌دهیم.</p>
+      <p class="sub">{HERO_SUB}</p>
       <div class="ctas">
         <a class="btn btn-red btn-sheen" href="#cars">دیدن خودروها</a>
         <a class="btn btn-ghost" href="#contact">تماس با ما</a>
