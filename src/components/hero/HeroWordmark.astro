@@ -62,12 +62,12 @@ import { HERO_SUB } from '../../data/copy';
     height: 0;
     vertical-align: 0.055em;
   }
-  /* the car fades in next to م, whooshes leftwards along the kashida and fades out before و */
+  /* the car comes out of م (fading in), runs the whole kashida and goes into و (fading out) */
   .rider {
     position: absolute; left: 0; bottom: 0;
     display: block; width: 0.56em; height: 0.13em;
     opacity: 0;
-    animation: whoosh 8s cubic-bezier(0.45, 0, 0.35, 1) 2.7s infinite, whoosh-fade 8s linear 2.7s infinite;
+    animation: whoosh 8s cubic-bezier(0.4, 0, 0.45, 1) 2.7s infinite, whoosh-fade 8s linear 2.7s infinite;
   }
   .car { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; color: var(--color-race); }
   /* the speed streak behind it */
@@ -105,20 +105,21 @@ import { HERO_SUB } from '../../data/copy';
 
   @keyframes write { from { clip-path: inset(0 0 0 100%); opacity: 0.4; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
   @keyframes stretch { from { width: 0; } }
-  /* the car is 0.56em long on a 1.13em kashida; it starts and ends a little past each end, faded out */
+  /* the car (0.56em) starts just past the م end of the kashida (1.13em) and ends just past the و end;
+     .k's overflow hides it there, so it enters and leaves through the letters, with a short fade */
   @keyframes whoosh {
-    0% { transform: translateX(-0.3em); }
-    17%, 100% { transform: translateX(-1.55em); }
+    0% { transform: translateX(0); }
+    18%, 100% { transform: translateX(-1.69em); }
   }
   @keyframes whoosh-fade {
     0% { opacity: 0; }
-    5%, 11% { opacity: 1; }
-    17%, 100% { opacity: 0; }
+    3%, 15.5% { opacity: 1; }
+    18%, 100% { opacity: 0; }
   }
   @keyframes whoosh-trail {
     0%, 2% { transform: scaleX(0.2); opacity: 0; }
-    7% { transform: scaleX(1); opacity: 1; }
-    15%, 100% { transform: scaleX(0.3); opacity: 0; }
+    8% { transform: scaleX(1); opacity: 1; }
+    17%, 100% { transform: scaleX(0.3); opacity: 0; }
   }
   @keyframes rise { from { opacity: 0; transform: translateY(1rem); filter: blur(6px); } }
   @keyframes fade { from { opacity: 0; } }
