@@ -48,7 +48,7 @@ const fa = (n: number) => n.toLocaleString('fa-IR');
         <button type="button" class="tab" data-tab={i} aria-current={i === 0 ? 'true' : undefined}>{c.nameFa}</button>
       ))}
     </div>
-    <p class="note">خودروها و اطلاعات نمونه هستند.</p>
+    <p class="note">خودروها و اطلاعات فعلاً نمونه‌ان.</p>
   </div>
 </section>
 
@@ -202,7 +202,8 @@ const fa = (n: number) => n.toLocaleString('fa-IR');
 
   /* the car in view comes forward; its name and details arrive one after another */
   .stage :global(.art), .info > * { transition: transform 1s var(--ease-out-expo), opacity 1s var(--ease-out-expo), filter 1s var(--ease-out-expo); }
-  .slide:not(.is-current) .stage :global(.art) { transform: scale(0.9) translateX(-6%); opacity: 0.25; filter: blur(3px); }
+  .slide:not(.is-current) .stage :global(.art) { transform: scale(0.9) translateX(-6%); opacity: 0.25; }
+  @media (hover: hover) and (pointer: fine) { .slide:not(.is-current) .stage :global(.art) { filter: blur(3px); } }
   .slide:not(.is-current) .info > * { opacity: 0; transform: translateY(1rem); }
   .slide.is-current .info > :nth-child(2) { transition-delay: 0.08s; }
   .slide.is-current .info > :nth-child(3) { transition-delay: 0.16s; }

@@ -153,7 +153,11 @@
     transition-delay: calc(var(--i, 0) * 90ms + var(--delay, 0ms));
   }
   .js [data-reveal]:not(.is-in) { opacity: 0; transform: translateY(2rem); }
-  .js [data-reveal='soft']:not(.is-in) { transform: translateY(1.25rem); filter: blur(6px); }
+  .js [data-reveal='soft']:not(.is-in) { transform: translateY(1.25rem); }
+  /* blur only with a mouse; on phones it makes scrolling heavy */
+  @media (hover: hover) and (pointer: fine) {
+    .js [data-reveal='soft']:not(.is-in) { filter: blur(6px); }
+  }
   /* the name writes itself from right to left */
   .js [data-reveal='wipe']:not(.is-in) { opacity: 1; transform: none; }
   .js [data-reveal='wipe'] > * { transition: clip-path 1.8s var(--ease-out-expo), opacity 1.8s var(--ease-out-expo); }

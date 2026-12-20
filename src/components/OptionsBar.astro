@@ -18,7 +18,11 @@ const opts = [
 <script>
   // only while the hero is on screen
   const bar = document.querySelector<HTMLElement>('[data-opts]');
-  const onScroll = () => bar?.classList.toggle('is-away', scrollY > innerHeight * 0.5);
+  let away = false;
+  const onScroll = () => {
+    const now = scrollY > innerHeight * 0.5;
+    if (now !== away) { away = now; bar?.classList.toggle('is-away', away); }
+  };
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 </script>
@@ -29,11 +33,11 @@ const opts = [
     translate: -50% 0;
     display: flex; align-items: center; gap: 0.15rem; padding: 0.25rem 0.3rem 0.25rem 0.25rem;
     padding-inline-start: 0.9rem;
-    background: rgb(20 21 24 / 0.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    background: rgb(20 21 24 / 0.94);
     border: 1px solid rgb(255 255 255 / 0.12); border-radius: 999px; font-size: 0.85rem; color: var(--color-mist);
-    transition: opacity 0.4s, translate 0.5s var(--ease-out-expo);
+    transition: opacity 0.4s, translate 0.5s var(--ease-out-expo), visibility 0.5s;
   }
-  .opts.is-away { opacity: 0; translate: -50% 150%; pointer-events: none; }
+  .opts.is-away { opacity: 0; translate: -50% 150%; pointer-events: none; visibility: hidden; }
   .opts span { margin-inline-end: 0.4rem; }
   .opts a { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border-radius: 50%; color: #fff; transition: background-color 0.3s; }
   .opts a:hover { background: rgb(255 255 255 / 0.1); }

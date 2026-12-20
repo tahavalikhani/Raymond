@@ -3,17 +3,17 @@
 import { DELIVERY } from '../data/cars';
 
 const steps = [
-  { title: 'ثبت سفارش', text: 'مدل، سال و مشخصات خودروی دلخواهتان را به ما بگویید.' },
-  { title: 'پیدا کردن و کارشناسی', text: 'خودرو را پیدا و کارشناسی می‌کنیم و گزارش کاملش را برایتان می‌فرستیم.' },
-  { title: 'خرید', text: 'با تأیید شما، خودرو را از امارات، عمان یا دیگر کشورهای حاشیه‌ی خلیج فارس می‌خریم.' },
-  { title: 'حمل و ترخیص', text: `خودرو به ایران می‌رسد و برای منطقه‌ی آزاد ${DELIVERY} ترخیص می‌شود.` },
-  { title: 'پلاک و تحویل', text: 'کارهای گمرک و پلاک با ماست. سند و قبض انبار به نام شما صادر می‌شود و کلید را تحویل می‌گیرید.' },
+  { title: 'ثبت سفارش', text: 'مدل، سال و مشخصات خودروی دلخواه‌تون رو بهمون بگید.' },
+  { title: 'پیدا کردن و کارشناسی', text: 'خودرو رو پیدا و کارشناسی میکنیم و گزارش کاملش رو براتون میفرستیم.' },
+  { title: 'خرید', text: 'با تأیید شما، خودرو رو از امارات، عمان یا بقیه‌ی کشورهای حاشیه‌ی خلیج فارس میخریم.' },
+  { title: 'حمل و ترخیص', text: `خودرو به ایران میرسه و برای منطقه‌ی آزاد ${DELIVERY} ترخیص میشه.` },
+  { title: 'پلاک و تحویل', text: 'کارهای گمرک و پلاک با ماست. سند و قبض انبار به نام خودتون صادر میشه و کلید رو تحویل میگیرید.' },
 ];
 
 const facts = [
   { label: 'زمان تحویل', value: '۳۰ تا ۴۵ روز', text: 'از تأیید شما تا تحویل خودرو.' },
-  { label: 'خودروهای موجود', value: 'انتقال فوری', text: 'برگ سبز دارند و همان روز با وکالت به نام شما می‌شوند.' },
-  { label: 'خرید پشت فنس', value: 'هزینه‌ی کمتر', text: 'خودرو را پیش از ترخیص می‌خرید و ترخیص و پلاک با خودتان است.' },
+  { label: 'خودروهای موجود', value: 'انتقال فوری', text: 'برگ سبز دارن و همون روز با وکالت به نام شما میشن.' },
+  { label: 'خرید پشت فنس', value: 'هزینه‌ی کمتر', text: 'خودرو رو قبل از ترخیص میخرید و ترخیص و پلاکش با خودتونه.' },
 ];
 ---
 <section id="process" class="process" aria-labelledby="process-title">
@@ -48,29 +48,38 @@ const facts = [
 </section>
 
 <script>
-  // progress of the steps through the screen → --p on the track, .is-lit on reached steps
+  // progress of the steps through the screen → --p on the track, .is-lit on reached steps.
+  // Runs only while the section is near the screen, and writes only what changed.
   const track = document.querySelector<HTMLElement>('[data-track]');
   if (track && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const items = [...track.querySelectorAll<HTMLElement>('li')];
     const wide = matchMedia('(min-width: 64rem)');
-    let ticking = false;
+    let ticking = false, near = false, last = '';
+    let stops: number[] = [];
+    const lit = items.map(() => false);
+    const measure = () => {
+      const h = track.offsetHeight;
+      stops = items.map((li, i) => (wide.matches ? i / (items.length - 1) : (li.offsetTop + 8) / h));
+    };
     const update = () => {
       ticking = false;
       const r = track.getBoundingClientRect();
       const vh = innerHeight;
       // phone: follows the reading line at 65% of the screen; desktop: fills while the row crosses the screen
-      const p = wide.matches
-        ? (vh * 0.85 - r.top) / (vh * 0.5)
-        : (vh * 0.65 - r.top) / r.height;
+      const p = wide.matches ? (vh * 0.85 - r.top) / (vh * 0.5) : (vh * 0.65 - r.top) / r.height;
       const k = Math.min(1, Math.max(0, p));
-      track.style.setProperty('--p', k.toFixed(4));
+      const v = k.toFixed(3);
+      if (v !== last) { last = v; track.style.setProperty('--p', v); }
       items.forEach((li, i) => {
-        const at = wide.matches ? i / (items.length - 1) : (li.offsetTop + 8) / r.height;
-        li.classList.toggle('is-lit', k >= at - 0.001);
+        const on = k >= stops[i] - 0.001;
+        if (on !== lit[i]) { lit[i] = on; li.classList.toggle('is-lit', on); }
       });
     };
-    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-    addEventListener('resize', update);
+    const onScroll = () => { if (near && !ticking) { ticking = true; requestAnimationFrame(update); } };
+    new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) onScroll(); }, { rootMargin: '50% 0px' }).observe(track);
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', () => { measure(); update(); });
+    measure();
     update();
   }
 </script>

@@ -77,17 +77,23 @@ const links = [
     inset: 0 0 auto;
     z-index: 50;
     padding-top: env(safe-area-inset-top);
-    transition: background-color 0.5s, border-color 0.5s, backdrop-filter 0.5s, transform 0.7s var(--ease-out-expo);
+    transition: background-color 0.5s, border-color 0.5s, transform 0.7s var(--ease-out-expo);
     border-bottom: 1px solid transparent;
     animation: drop 1s var(--ease-out-expo) 0.1s backwards;
   }
   .site-header.is-hidden { transform: translateY(-105%); }
   @keyframes drop { from { opacity: 0; transform: translateY(-100%); } }
   .site-header.is-solid {
-    background: rgb(10 10 11 / 0.92);
-    backdrop-filter: blur(14px) saturate(1.2);
-    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    background: rgb(10 10 11 / 0.95);
     border-bottom-color: rgb(255 255 255 / 0.07);
+  }
+  /* the frosted-glass blur only with a mouse: on phones it has to be redrawn on every frame of a scroll */
+  @media (hover: hover) and (pointer: fine) {
+    .site-header.is-solid {
+      background: rgb(10 10 11 / 0.92);
+      backdrop-filter: blur(14px) saturate(1.2);
+      -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    }
   }
   .bar { height: 4.25rem; display: flex; align-items: center; gap: 2.5rem; }
 
