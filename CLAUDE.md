@@ -17,7 +17,7 @@ Showcase site for Raymond, a business that imports and sells foreign cars throug
   It sets `PUBLIC_PREVIEW=1`, which adds preview-only pages (`/hero/a|c|d/`, the hero options that were not chosen; the chosen hero ب is on the home page) and the options switcher.
   Built scripts go in `assets/` because the artifact host reserves names starting with `_`.
 - `npm run build:live` → `live/`, the same relative-path site without preview extras and with `noindex`.
-  `.github/workflows/deploy.yml` publishes it to GitHub Pages (https://tahavalikhani.github.io/raymond/) on every push to main.
+  `.github/workflows/deploy.yml` publishes it to GitHub Pages (https://tahavalikhani.github.io/Raymond/) on every push to main.
 
 ## Design rules
 - Persian first: `<html lang="fa" dir="rtl">`. Use logical CSS (`margin-inline-start`, `start/end`), not left/right,

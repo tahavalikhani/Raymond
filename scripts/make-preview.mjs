@@ -1,7 +1,7 @@
 // Copies the static build into preview/ with relative paths, so the site can be
 // opened from any folder (or hosted as a claude.ai artifact preview).
 // With --live it writes live/ instead, for the temporary public link on GitHub Pages
-// (served from a sub-folder, /raymond/, which is why the paths must be relative).
+// (served from a sub-folder, /Raymond/, which is why the paths must be relative).
 import { cpSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, extname, relative, sep } from 'node:path';
 
